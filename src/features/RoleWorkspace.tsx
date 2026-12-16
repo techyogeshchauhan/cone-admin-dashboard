@@ -9,8 +9,8 @@ import {
   Layers,
   type LucideIcon,
 } from "lucide-react";
-import { type Actor } from "../shared/schema";
-import { canOpenWorkspace } from "../shared/role-fields";
+import { type Actor } from "../../shared/schema";
+import { canOpenWorkspace } from "../../shared/role-fields";
 type RoleDesign = {
   label: string;
   title: string;

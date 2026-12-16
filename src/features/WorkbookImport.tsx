@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, Download, FileSpreadsheet, Upload } from "lucide-react";
-import { conferenceRoles } from "../shared/schema";
-import { problemColumns, problemFields } from "../shared/registration-columns";
-import { request } from "./firebase";
-import { LoadMore, useIncremental } from "./paging";
+import { conferenceRoles } from "../../shared/schema";
+import {
+  problemColumns,
+  problemFields,
+} from "../../shared/registration-columns";
+import { request } from "../lib/firebase";
+import { LoadMore, useIncremental } from "../lib/paging";
 type Status = "ready" | "needs_fix" | "duplicate";
 type Row = {
   sheet: string;

@@ -1,6 +1,6 @@
 import { ArrowUpRight, FlaskConical } from "lucide-react";
-import { dashboardTestRoles } from "../shared/dashboard-test-roles";
-import type { AccessRole } from "../shared/schema";
+import { dashboardTestRoles } from "../../shared/dashboard-test-roles";
+import type { AccessRole } from "../../shared/schema";
 export default function DevRoleLogins({
   busy,
   onLogin,

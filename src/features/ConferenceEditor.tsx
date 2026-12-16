@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ImagePlus, Trash2 } from "lucide-react";
-import { request } from "./firebase";
+import { request } from "../lib/firebase";
 type Logo = { src: string; label: string };
 const fields = [
   { key: "name", label: "Conference name", required: true },

@@ -119,7 +119,7 @@ graph TD
 ```
 
 * **Frontend Framework:** React 19.0.0, Vite 7.0.0, TypeScript 5.9.0.
-* **UI Design System:** Custom vanilla CSS (`src/styles.css`, `src/dashboard-theme.css`, `src/record-details.css`), Lucide React icons (`v0.468.0`). Zero external heavy CSS dependencies (no Tailwind build overhead).
+* **UI Design System:** Custom vanilla CSS (`src/styles/styles.css`, `src/styles/dashboard-theme.css`, `src/styles/record-details.css`), Lucide React icons (`v0.468.0`). Zero external heavy CSS dependencies (no Tailwind build overhead).
 * **Backend Framework:** Node.js (>=20.19.0), Express 5.0.0, TypeScript executed via `tsx`.
 * **Security & Hardening:** Helmet 8.0.0 (strict Content Security Policy, frame-ancestors protection), CORS middleware, Express Rate Limit (180 requests/min per IP on `/api`).
 * **Database & Identity:** Google Cloud Firestore (Native Mode), Firebase Authentication (Admin SDK 13.10.0, Web Client SDK 12.19.0).
@@ -351,12 +351,12 @@ The repository contains official vector and optimized raster brand marks ready f
 
 | Asset Description | File Path in Repository | Recommended Usage |
 |---|---|---|
-| **CONE Official Logo Mark** | [`public/cone-mark.webp`](public/cone-mark.webp) | Primary icon/logo for website headers, favicons, and social cards. |
-| **Favicon Icon** | [`public/favicon.png`](public/favicon.png) | Browser tab icon (64x64 PNG). |
-| **Partner Logo: UCOST** | [`public/partners/ucost.webp`](public/partners/ucost.webp) | Official host council emblem for Uttarakhand State Council for Science & Tech. |
-| **Partner Logo: Govt. of Uttarakhand** | [`public/partners/uttarakhand-government.webp`](public/partners/uttarakhand-government.webp) | State Government co-host emblem. |
-| **High-Res Source Emblem: UCOST** | [`docs/ucoast.png`](docs/ucoast.png) | High-resolution master print graphic. |
-| **High-Res Source Emblem: Govt.** | [`docs/goverment of uttrakhand.png`](docs/goverment of uttrakhand.png) | High-resolution master print graphic. |
+| **CONE Official Logo Mark** | [`public/cone-mark.webp`](../../public/cone-mark.webp) | Primary icon/logo for website headers, favicons, and social cards. |
+| **Favicon Icon** | [`public/favicon.png`](../../public/favicon.png) | Browser tab icon (64x64 PNG). |
+| **Partner Logo: UCOST** | [`public/partners/ucost.webp`](../../public/partners/ucost.webp) | Official host council emblem for Uttarakhand State Council for Science & Tech. |
+| **Partner Logo: Govt. of Uttarakhand** | [`public/partners/uttarakhand-government.webp`](../../public/partners/uttarakhand-government.webp) | State Government co-host emblem. |
+| **High-Res Source Emblem: UCOST** | [`docs/assets/ucost.png`](../assets/ucost.png) | High-resolution master print graphic. |
+| **High-Res Source Emblem: Govt.** | [`docs/assets/uttarakhand-government.png`](../assets/uttarakhand-government.png) | High-resolution master print graphic. |
 
 #### Color Palette Guidelines
 
@@ -378,22 +378,22 @@ The repository stores pre-verified visual assets and automated test captures dem
 
 | Screenshot Description | Verified File Path | Dimensions / Notes |
 |---|---|---|
-| **Participant Directory Data Grid** | [`test-results/participants-50-rows.png`](test-results/participants-50-rows.png) | Demonstrates attendee table, filtering, and role badges. |
-| **User Administration Table** | [`test-results/users-50-rows.png`](test-results/users-50-rows.png) | Demonstrates administrator list and role permissions. |
-| **Participant Discipline Modal** | [`test-results/participant-discipline-modal.png`](test-results/participant-discipline-modal.png) | Demonstrates research discipline selection and metadata view. |
+| **Participant Directory Data Grid** | [`docs/assets/screenshots/participants-50-rows.png`](../assets/screenshots/participants-50-rows.png) | Demonstrates attendee table, filtering, and role badges. |
+| **User Administration Table** | [`docs/assets/screenshots/users-50-rows.png`](../assets/screenshots/users-50-rows.png) | Demonstrates administrator list and role permissions. |
+| **Participant Discipline Modal** | [`docs/assets/screenshots/participant-discipline-modal.png`](../assets/screenshots/participant-discipline-modal.png) | Demonstrates research discipline selection and metadata view. |
 
 ---
 
 ### 4.3 Mobile Application Screenshots and Demonstration Media
 
 * **Mobile Email Preview Screenshots:**
-  * [`storage/email-previews/otp-390.png`](storage/email-previews/otp-390.png) — Mobile viewport rendering of branded OTP email.
-  * [`storage/email-previews/invitation-390.png`](storage/email-previews/invitation-390.png) — Mobile viewport rendering of administrator invitation.
-  * [`storage/email-previews/presenter-390.png`](storage/email-previews/presenter-390.png) — Mobile viewport rendering of scientific presenter notification.
+  * [`storage/email-previews/otp-390.png`](../../storage/email-previews/otp-390.png) — Mobile viewport rendering of branded OTP email.
+  * [`storage/email-previews/invitation-390.png`](../../storage/email-previews/invitation-390.png) — Mobile viewport rendering of administrator invitation.
+  * [`storage/email-previews/presenter-390.png`](../../storage/email-previews/presenter-390.png) — Mobile viewport rendering of scientific presenter notification.
 * **Desktop Email Preview Screenshots:**
-  * [`storage/email-previews/otp-760.png`](storage/email-previews/otp-760.png) — Desktop email rendering of verification code.
-  * [`storage/email-previews/invitation-760.png`](storage/email-previews/invitation-760.png) — Desktop email rendering of portal invitation.
-  * [`storage/email-previews/presenter-760.png`](storage/email-previews/presenter-760.png) — Desktop email rendering of presenter schedule.
+  * [`storage/email-previews/otp-760.png`](../../storage/email-previews/otp-760.png) — Desktop email rendering of verification code.
+  * [`storage/email-previews/invitation-760.png`](../../storage/email-previews/invitation-760.png) — Desktop email rendering of portal invitation.
+  * [`storage/email-previews/presenter-760.png`](../../storage/email-previews/presenter-760.png) — Desktop email rendering of presenter schedule.
 * **Native Flutter App In-App Screenshots:**
   * *Status:* `To Be Confirmed` — The mobile application resides in a companion repository (`../Cone`). Live mobile screenshot captures should be retrieved from the Flutter repository's `assets/` directory.
 

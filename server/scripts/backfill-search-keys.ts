@@ -2,9 +2,9 @@
 // server-side search existed. Only documents whose keys differ are written.
 //
 //   npm run backfill:search-keys -- [--dry-run]
-import { db } from "./firebase.js";
-import { personSearchKeys } from "../shared/search.js";
-import { firebaseOutage } from "./firebase-errors.js";
+import { db } from "../firebase.js";
+import { personSearchKeys } from "../../shared/search.js";
+import { firebaseOutage } from "../firebase-errors.js";
 
 const dryRun = process.argv.includes("--dry-run");
 try {

@@ -7,7 +7,7 @@ import {
   useRef,
   type ReactNode,
 } from "react";
-import { request } from "./firebase";
+import { request } from "../lib/firebase";
 export type Branding = {
   applicationName: string;
   logoId: string | null;

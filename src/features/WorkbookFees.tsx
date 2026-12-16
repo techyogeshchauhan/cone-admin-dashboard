@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { LoadMore, useDebounced, usePagedList } from "./paging";
+import { LoadMore, useDebounced, usePagedList } from "../lib/paging";
 
 type SourceFee = {
   id: string;

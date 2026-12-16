@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Settings } from "lucide-react";
-import { request } from "./firebase";
+import { request } from "../lib/firebase";
 export default function SmtpSettings() {
   const [config, setConfig] = useState<Record<string, unknown> | null>(null),
     [error, setError] = useState(""),

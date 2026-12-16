@@ -34,7 +34,7 @@ journalctl -u cone-api -u cone-worker -f
 
 ## Server `.env` differences from local
 
-Start from `.env.example` and set:
+Start from `docs/.env.example` and set:
 
 ```dotenv
 PORT=8099

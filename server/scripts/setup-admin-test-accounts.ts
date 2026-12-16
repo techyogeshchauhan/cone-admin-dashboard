@@ -1,8 +1,8 @@
 import { randomBytes } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { auth, db } from "./firebase.js";
-import { accessRoles, type AccessRole } from "../shared/schema.js";
-import { personSearchKeys } from "../shared/search.js";
+import { auth, db } from "../firebase.js";
+import { accessRoles, type AccessRole } from "../../shared/schema.js";
+import { personSearchKeys } from "../../shared/search.js";
 
 if (
   process.env.APP_ENV !== "development" ||

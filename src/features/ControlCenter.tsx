@@ -12,15 +12,15 @@ import {
   Image,
   type LucideIcon,
 } from "lucide-react";
-import { request } from "./firebase";
-import SearchBox, { matchesSearch, NoMatches } from "./SearchBox";
+import { request } from "../lib/firebase";
+import SearchBox, { matchesSearch, NoMatches } from "../components/SearchBox";
 import "./ControlCenter.css";
 import {
   managedResources,
   permissionActions,
   runtimeDefaults,
   type RoleDefinition,
-} from "../shared/control";
+} from "../../shared/control";
 type User = {
   uid: string;
   email: string;

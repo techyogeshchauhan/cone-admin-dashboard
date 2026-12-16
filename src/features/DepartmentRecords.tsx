@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Download, Upload } from "lucide-react";
-import { request } from "./firebase";
-import { useDebounced, usePagedList } from "./paging";
-import { can, type Actor } from "../shared/schema";
-import { canOpenWorkspace } from "../shared/role-fields";
+import { request } from "../lib/firebase";
+import { useDebounced, usePagedList } from "../lib/paging";
+import { can, type Actor } from "../../shared/schema";
+import { canOpenWorkspace } from "../../shared/role-fields";
 import {
   departmentColumns,
   type DepartmentCatalog,
   type DepartmentRow,
-} from "../shared/department-records";
+} from "../../shared/department-records";
 
 export default function DepartmentRecords({ actor }: { actor: Actor }) {
   const fileInput = useRef<HTMLInputElement>(null);

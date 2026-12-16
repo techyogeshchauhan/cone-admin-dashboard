@@ -11,11 +11,11 @@ import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { FieldValue } from "firebase-admin/firestore";
 import { z } from "zod";
-import { auth, db } from "./firebase.js";
-import { ensureIdentity } from "./accounts.js";
-import { personSearchKeys } from "../shared/search.js";
-import { eligible } from "./email-otp.js";
-import { conferenceRoles, mobile } from "../shared/schema.js";
+import { auth, db } from "../firebase.js";
+import { ensureIdentity } from "../accounts.js";
+import { personSearchKeys } from "../../shared/search.js";
+import { eligible } from "../email-otp.js";
+import { conferenceRoles, mobile } from "../../shared/schema.js";
 
 const text = z.string().trim().min(1).max(1000);
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);

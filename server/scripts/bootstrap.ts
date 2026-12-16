@@ -1,6 +1,6 @@
-import { auth, db } from "./firebase.js";
-import { identity } from "../shared/schema.js";
-import { personSearchKeys } from "../shared/search.js";
+import { auth, db } from "../firebase.js";
+import { identity } from "../../shared/schema.js";
+import { personSearchKeys } from "../../shared/search.js";
 const [email, fullName, mobile] = process.argv.slice(2);
 const person = identity.parse({ email, fullName, mobile });
 const user = await auth.getUserByEmail(person.email);

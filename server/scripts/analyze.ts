@@ -2,7 +2,7 @@ import "dotenv/config";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { readFile } from "node:fs/promises";
-import { db } from "./firebase.js";
+import { db } from "../firebase.js";
 const run = promisify(execFile);
 const pkg = JSON.parse(await readFile("package.json", "utf8"));
 let buildId = `${pkg.version}-${new Date().toISOString()}`;
