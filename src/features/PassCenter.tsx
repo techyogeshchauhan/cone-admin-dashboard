@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Ticket, ShieldCheck } from "lucide-react";
-import { request } from "./firebase";
+import { request } from "../lib/firebase";
 export default function PassCenter() {
   const [error, setError] = useState(""),
     [note, setNote] = useState(""),

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { AlertCircle, Plus, RefreshCw } from "lucide-react";
-import { request } from "./firebase";
+import { request } from "../lib/firebase";
 
 type TestAccount = {
   id: string;

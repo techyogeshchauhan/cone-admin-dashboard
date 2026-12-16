@@ -7,10 +7,36 @@ This repository holds the admin dashboard and its API server (React + Vite front
 - The mobile app calls this API for email OTP login (`/api/auth/email-otp/*`), selfie upload and the branding logo. Build the app with `--dart-define=AUTH_API_URL=<this API's address>`.
 - Both read and write the same Firestore data; registrations are written through this API (the app's seed tools write only the six demo fixtures).
 
+### Directory structure
+
+```text
+src/                 React dashboard (entry: index.html -> src/main.tsx)
+  App.tsx            app shell: sign-in, navigation and screen routing
+  components/        shared UI: branding, splash screen, search box, dialogs
+  features/          one module per dashboard screen (control center, imports, email, ...)
+  lib/               API/Firebase client and paging hooks
+  styles/            global stylesheets
+server/              Express API (index.ts) and email worker (worker.ts)
+  scripts/           one-off CLI tasks run through npm scripts (bootstrap, provisioning, backfills)
+shared/              types, schemas and rules used by both the dashboard and the API
+tests/               Vitest unit and API tests
+browser-tests/       Playwright browser journeys
+firebase/            Firestore rules and indexes
+firebase.*-test.json Firebase emulator configs for the emulator test scripts
+deploy/              systemd units, Nginx config and deploy script for the VPS
+public/              static files served as-is
+docs/                this README, feature guides and .env templates
+  product/           product overview and marketing documentation
+  reports/           dated audits and Firebase reviews (point-in-time records)
+  assets/            source logo images and screenshots used in the docs
+  presentations/     slide decks
+storage/, logs/      runtime data (ignored by Git)
+```
+
 ### Setup
 
 1. `npm install`
-2. Copy `.env.example` to `.env` and fill in the secrets. `GOOGLE_APPLICATION_CREDENTIALS` points to a service-account key kept outside the repository, which also signs login tokens.
+2. Copy `docs/.env.example` to `.env` in the project root and fill in the secrets. `GOOGLE_APPLICATION_CREDENTIALS` points to a service-account key kept outside the repository, which also signs login tokens.
 3. `npm run dev` starts the API (port 8080), email worker and dashboard (http://127.0.0.1:3000). Set `HOST=0.0.0.0` so phones on the same network can reach the API.
 
 ### Adding registrations in bulk
@@ -82,7 +108,7 @@ React + TypeScript + Vite frontend, Express + TypeScript API, Firebase Authentic
 
 1. Install Node.js 20.19+ (Node 22 LTS recommended).
 2. From this directory, run `npm install`.
-3. Copy `.env.example` to `.env`. Use a separate Firebase development project first. Set both server project ID and Firebase **web app** configuration; do not use the Android app ID as the web app ID.
+3. Copy `docs/.env.example` to `.env` in the project root. Use a separate Firebase development project first. Set both server project ID and Firebase **web app** configuration; do not use the Android app ID as the web app ID.
 4. Provide Firebase Admin Application Default Credentials, or set `GOOGLE_APPLICATION_CREDENTIALS` to a private service-account JSON file outside the repository. The server account needs appropriate Firestore and Auth permissions.
 5. Enable Email/Password sign-in in Firebase Authentication for dashboard accounts. Existing mobile email-link sign-in can remain enabled. Add `localhost` to authorized domains.
 6. Create your first dashboard account in Firebase Authentication, set a password, and verify its email through Firebase's verification workflow. Do not mark unverified public users as verified to bypass authentication.

@@ -104,7 +104,7 @@ The local configuration explicitly has APP_ENV=development and FIREBASE_PROJECT_
 
 The persistent backend job is email delivery. Workbook imports run after an explicit commit request, within the API process. Analyze/provision/bootstrap/backfill scripts are explicit commands, not confirmed running scheduled jobs. Open dashboard tabs make periodic session/settings and branding requests; frontend servers alone do not create Firestore reads without clients.
 
-Manual read-only VPS commands and monitoring guidance are in [WORKER_OPERATIONS.md](docs/WORKER_OPERATIONS.md). Cloud Scheduler/other infrastructure inventory is still required if those services are configured for this dashboard; no claim is made that every production producer is identified.
+Manual read-only VPS commands and monitoring guidance are in [WORKER_OPERATIONS.md](../WORKER_OPERATIONS.md). Cloud Scheduler/other infrastructure inventory is still required if those services are configured for this dashboard; no claim is made that every production producer is identified.
 
 ## Changed dashboard/backend files
 

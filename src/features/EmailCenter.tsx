@@ -1,18 +1,18 @@
 import { useEffect, useState, type ReactNode, type FormEvent } from "react";
 import { Mail, Plus, Send, Users, Wand2 } from "lucide-react";
-import { request } from "./firebase";
-import { conferenceRoles } from "../shared/schema";
+import { request } from "../lib/firebase";
+import { conferenceRoles } from "../../shared/schema";
 import {
   personVariables,
   renderTemplate,
   templateVariables,
   type PersonRecord,
-} from "../shared/email-templates";
-import SearchBox, { matchesSearch, NoMatches } from "./SearchBox";
+} from "../../shared/email-templates";
+import SearchBox, { matchesSearch, NoMatches } from "../components/SearchBox";
 import SmtpSettings from "./SmtpSettings";
-import { useBranding } from "./Branding";
-import { renderEmail, signInCodeEmail } from "../shared/email-design";
-import { LoadMore, usePagedList } from "./paging";
+import { useBranding } from "../components/Branding";
+import { renderEmail, signInCodeEmail } from "../../shared/email-design";
+import { LoadMore, usePagedList } from "../lib/paging";
 type Template = {
   id: string;
   name: string;

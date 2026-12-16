@@ -52,6 +52,8 @@ for (const { role, label } of dashboardTestRoles) {
             version: 1,
           },
         });
+      if (endpoint === "/api/public/dev-role-login")
+        return route.fulfill({ json: { visible: true } });
       if (endpoint === "/api/dev/role-login") {
         expect(route.request().postDataJSON()).toEqual({ role });
         return route.fulfill({
@@ -201,6 +203,33 @@ for (const { role, label } of dashboardTestRoles) {
     }
   });
 }
+test("development role logins stay hidden while the Super Admin has them off", async ({
+  page,
+}) => {
+  let asked = 0;
+  await page.route("**/api/**", (route) => {
+    const endpoint = new URL(route.request().url()).pathname;
+    if (endpoint === "/api/public/dev-role-login") {
+      asked++;
+      return route.fulfill({ json: { visible: false } });
+    }
+    if (endpoint === "/api/dev/role-login")
+      throw new Error("No one-click login while hidden");
+    if (endpoint === "/api/branding")
+      return route.fulfill({
+        json: { applicationName: "Summit Workspace", logoId: null, version: 1 },
+      });
+    return route.fulfill({ json: {} });
+  });
+  await page.goto("/");
+  await expect(page.getByLabel("Email address", { exact: true })).toBeVisible();
+  await expect.poll(() => asked).toBeGreaterThan(0);
+  await expect(page.getByText("DEVELOPMENT / TESTING ONLY")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Login as / })).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { name: "Choose a dashboard to test" }),
+  ).toHaveCount(0);
+});
 test("production frontend omits development role login buttons", async ({
   page,
 }) => {

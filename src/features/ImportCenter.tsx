@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { Download, FileSpreadsheet, Upload, CheckCircle2 } from "lucide-react";
-import { conferenceRoles } from "../shared/schema";
-import { request } from "./firebase";
-import SearchBox, { matchesSearch, NoMatches } from "./SearchBox";
+import { conferenceRoles } from "../../shared/schema";
+import { request } from "../lib/firebase";
+import SearchBox, { matchesSearch, NoMatches } from "../components/SearchBox";
 import WorkbookImport from "./WorkbookImport";
-import { LoadMore, usePagedList } from "./paging";
+import { LoadMore, usePagedList } from "../lib/paging";
 type Sheet = { name: string; rows: number; headers: string[] };
 type Preview = {
   id: string;

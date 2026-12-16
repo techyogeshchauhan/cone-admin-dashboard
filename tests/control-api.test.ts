@@ -10,6 +10,7 @@ vi.mock("../server/firebase.js", () => ({
   db: { doc: mocks.doc, collection: mocks.collection },
 }));
 import { app } from "../server/index.js";
+import { permissionKeys } from "../shared/control.js";
 const api = supertest(app);
 const recent = () => Math.floor(Date.now() / 1000);
 function fixture(
@@ -101,6 +102,54 @@ describe("Control Center HTTP protection", () => {
       .set("Authorization", "Bearer token");
     expect(result.status).toBe(200);
     expect(result.body.sessionMaxAgeMinutes).toBe(480);
+  });
+  it.each([
+    "conference_admin",
+    "organizer",
+    "registration_manager",
+    "programme_manager",
+    "meal_desk",
+    "participant",
+  ])(
+    "refuses %s control of the development login switch",
+    async (role) => {
+      fixture(role);
+      const result = await api
+        .put("/api/control/runtime")
+        .set("Authorization", "Bearer token")
+        .send({ devRoleLoginVisible: true });
+      expect(result.status).toBe(403);
+      expect(result.body.error).toBe("Super Admin access required");
+    },
+  );
+  it("refuses a custom role granted every delegable permission", async () => {
+    fixture("support_viewer", permissionKeys);
+    const result = await api
+      .put("/api/control/runtime")
+      .set("Authorization", "Bearer token")
+      .send({ devRoleLoginVisible: true });
+    expect(result.status).toBe(403);
+  });
+  it("shows the sign-in page the switch a Super Admin saved", async () => {
+    vi.stubEnv("NODE_ENV", "test");
+    vi.stubEnv("APP_ENV", "development");
+    vi.stubEnv("ENABLE_ADMIN_TEST_ACCOUNTS", "true");
+    vi.stubEnv("ENABLE_DASHBOARD_ROLE_LOGIN", "true");
+    try {
+      for (const visible of [true, false]) {
+        fixture("organizer", undefined, { devRoleLoginVisible: visible });
+        const result = await api.get("/api/public/dev-role-login");
+        expect(result.status).toBe(200);
+        expect(result.body).toEqual({ visible });
+      }
+      // A runtime document saved before this switch existed stays hidden.
+      fixture("organizer", undefined, {});
+      expect((await api.get("/api/public/dev-role-login")).body).toEqual({
+        visible: false,
+      });
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
   it("requires recent authentication for control writes", async () => {
     fixture("superadmin");

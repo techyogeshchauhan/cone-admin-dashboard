@@ -141,6 +141,7 @@ test("Super Admin manages custom policies, feature switches, sessions, and queue
       if (method === "PUT") {
         const body = route.request().postDataJSON();
         expect(body.importsEnabled).toBe(false);
+        expect(body.devRoleLoginVisible).toBe(true);
         runtime = { ...body, version: runtime.version + 1 };
         actions.push("runtime");
         return route.fulfill({ json: { saved: true } });
@@ -236,12 +237,16 @@ test("Super Admin manages custom policies, feature switches, sessions, and queue
   ).toBeVisible();
   await page.getByRole("tab", { name: "Runtime configuration" }).click();
   await page.getByLabel("Enable Excel imports", { exact: true }).uncheck();
+  const devLogins = page.getByLabel(/DEVELOPMENT \/ TESTING ONLY/);
+  await expect(devLogins).not.toBeChecked();
+  await devLogins.check();
   await page
     .getByRole("button", { name: "Save runtime configuration" })
     .click();
   await expect(
     page.getByLabel("Enable Excel imports", { exact: true }),
   ).not.toBeChecked();
+  await expect(devLogins).toBeChecked();
   await page.getByRole("tab", { name: "Users & sessions" }).click();
   const readsBeforeSearch = controlReads;
   const userSearch = page.getByRole("searchbox", { name: /^Search users/ });

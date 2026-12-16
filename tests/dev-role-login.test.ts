@@ -14,10 +14,15 @@ const keys = [
 const initial = Object.fromEntries(keys.map((key) => [key, process.env[key]]));
 describe("Dashboard development login endpoint", () => {
   const read = vi.fn(),
-    verify = vi.fn();
+    verify = vi.fn(),
+    shown = vi.fn();
   const app = express();
   app.use(express.json());
-  registerDevRoleLogin(app, { readCredentials: read, verifyAccount: verify });
+  registerDevRoleLogin(app, {
+    readCredentials: read,
+    verifyAccount: verify,
+    shownBySuperAdmin: shown,
+  });
   const api = supertest(app);
   beforeEach(() => {
     process.env.NODE_ENV = "test";
@@ -34,6 +39,7 @@ describe("Dashboard development login endpoint", () => {
       ],
     });
     verify.mockResolvedValue(true);
+    shown.mockResolvedValue(true);
   });
   afterEach(() => {
     vi.clearAllMocks();
@@ -172,6 +178,61 @@ describe("Dashboard development login endpoint", () => {
     expect(result.status).toBe(503);
     expect(result.body.error).toMatch(/quota or rate exhaustion/);
     expect(result.body.password).toBeUndefined();
+  });
+  it("refuses one-click logins while the Super Admin has them hidden", async () => {
+    shown.mockResolvedValue(false);
+    const result = await api
+      .post("/api/dev/role-login")
+      .set("Origin", "http://localhost:3000")
+      .send({ role: "organizer" });
+    expect(result.status).toBe(404);
+    expect(read).not.toHaveBeenCalled();
+    expect(result.body.password).toBeUndefined();
+  });
+  it("fails closed when the Super Admin setting cannot be read", async () => {
+    shown.mockRejectedValue(
+      Object.assign(new Error("14 UNAVAILABLE: offline"), { code: 14 }),
+    );
+    const result = await api
+      .post("/api/dev/role-login")
+      .set("Origin", "http://localhost:3000")
+      .send({ role: "organizer" });
+    expect(result.status).toBe(503);
+    expect(read).not.toHaveBeenCalled();
+    expect(result.body.password).toBeUndefined();
+  });
+  it.each([true, false])(
+    "tells the sign-in page the Super Admin's choice: %s",
+    async (choice) => {
+      shown.mockResolvedValue(choice);
+      const result = await api.get("/api/public/dev-role-login");
+      expect(result.status).toBe(200);
+      expect(result.body).toEqual({ visible: choice });
+      expect(result.headers["cache-control"]).toBe("no-store");
+      expect(read).not.toHaveBeenCalled();
+    },
+  );
+  it.each(["ENABLE_ADMIN_TEST_ACCOUNTS", "ENABLE_DASHBOARD_ROLE_LOGIN"])(
+    "stays hidden without %s, whatever the Super Admin chose",
+    async (key) => {
+      process.env[key] = "false";
+      const result = await api.get("/api/public/dev-role-login");
+      expect(result.body).toEqual({ visible: false });
+      expect(shown).not.toHaveBeenCalled();
+    },
+  );
+  it("stays hidden in production, whatever the Super Admin chose", async () => {
+    process.env.APP_ENV = "production";
+    expect((await api.get("/api/public/dev-role-login")).body).toEqual({
+      visible: false,
+    });
+    expect(shown).not.toHaveBeenCalled();
+  });
+  it("hides the section when the setting cannot be read", async () => {
+    shown.mockRejectedValue(new Error("offline"));
+    expect((await api.get("/api/public/dev-role-login")).body).toEqual({
+      visible: false,
+    });
   });
   it("says how to create the test accounts when their file is missing", async () => {
     read.mockRejectedValue(

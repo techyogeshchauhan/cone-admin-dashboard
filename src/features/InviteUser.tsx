@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Mail } from "lucide-react";
-import { accessRoles } from "../shared/schema";
-import { request } from "./firebase";
+import { accessRoles } from "../../shared/schema";
+import { request } from "../lib/firebase";
 export default function InviteUser() {
   const [error, setError] = useState(""),
     [note, setNote] = useState(""),

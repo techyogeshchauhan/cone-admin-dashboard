@@ -5,7 +5,7 @@ Application: CONE — Conference Operations & Networking Environment.
 Conference: 21st Uttarakhand State Science & Technology Congress 2026-27.  
 Prepared: 18 October 2026.
 
-Implementation update: the TypeScript dashboard now includes a [Super Admin Control Center](admin-dashboard/SUPERADMIN_CONTROL_CENTER.md) with user/session controls, managed role policies, runtime feature settings, job recovery, and monitoring. The linked guide distinguishes implemented rights from mobile/infrastructure integration boundaries.
+Implementation update: the TypeScript dashboard now includes a [Super Admin Control Center](SUPERADMIN_CONTROL_CENTER.md) with user/session controls, managed role policies, runtime feature settings, job recovery, and monitoring. The linked guide distinguishes implemented rights from mobile/infrastructure integration boundaries.
 
 ## 1. Purpose and scope
 

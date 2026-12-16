@@ -1,4 +1,4 @@
-import { useBranding, BrandLogo, BrandingEditor } from "./Branding";
+import { useBranding, BrandLogo, BrandingEditor } from "./components/Branding";
 import {
   useEffect,
   useState,
@@ -53,36 +53,43 @@ import {
   Ticket,
   FlaskConical,
 } from "lucide-react";
-import { auth, configured, request } from "./firebase";
+import { auth, configured, request } from "./lib/firebase";
 import { createPortal } from "react-dom";
-import "./record-details.css";
+import "./styles/record-details.css";
 import { canOpenWorkspace, financialFields } from "../shared/role-fields";
-import WorkbookFees from "./WorkbookFees";
-const DepartmentRecords = lazy(() => import("./DepartmentRecords"));
-const EmailCenter = lazy(() => import("./EmailCenter"));
-import PassCenter from "./PassCenter";
-import ConferenceEditor from "./ConferenceEditor";
-import InviteUser from "./InviteUser";
-const ImportCenter = lazy(() => import("./ImportCenter"));
-import MfaEnrollment from "./MfaEnrollment";
-import AppSplash from "./AppSplash";
-import LeaveDialog from "./LeaveDialog";
+import WorkbookFees from "./features/WorkbookFees";
+const DepartmentRecords = lazy(() => import("./features/DepartmentRecords"));
+const EmailCenter = lazy(() => import("./features/EmailCenter"));
+import PassCenter from "./features/PassCenter";
+import ConferenceEditor from "./features/ConferenceEditor";
+import InviteUser from "./features/InviteUser";
+const ImportCenter = lazy(() => import("./features/ImportCenter"));
+import MfaEnrollment from "./features/MfaEnrollment";
+import AppSplash from "./components/AppSplash";
+import LeaveDialog from "./components/LeaveDialog";
 import {
   ConferenceShowcase,
   ConferenceStrip,
   usePublicConference,
-} from "./ConferenceShowcase";
-import { LoadMore, useDebounced, useNearScreen, usePagedList } from "./paging";
-import SearchBox, { matchesSearch, NoMatches } from "./SearchBox";
+} from "./components/ConferenceShowcase";
+import {
+  LoadMore,
+  useDebounced,
+  useNearScreen,
+  usePagedList,
+} from "./lib/paging";
+import SearchBox, { matchesSearch, NoMatches } from "./components/SearchBox";
 import RoleWorkspace, {
   roleDesign,
   sectionGroups,
   pageDescriptions,
   permittedShortcuts,
-} from "./RoleWorkspace";
-const ParticipantWorkspace = lazy(() => import("./ParticipantWorkspace"));
-const ControlCenter = lazy(() => import("./ControlCenter"));
-const TestAccounts = lazy(() => import("./TestAccounts"));
+} from "./features/RoleWorkspace";
+const ParticipantWorkspace = lazy(
+  () => import("./features/ParticipantWorkspace"),
+);
+const ControlCenter = lazy(() => import("./features/ControlCenter"));
+const TestAccounts = lazy(() => import("./features/TestAccounts"));
 import {
   can,
   conferenceRoles,
@@ -95,7 +102,7 @@ const DevRoleLogins =
   (import.meta.env.DEV ||
     import.meta.env.VITE_ALLOW_REMOTE_ROLE_LOGIN === "true") &&
   import.meta.env.VITE_ENABLE_DASHBOARD_ROLE_LOGIN === "true"
-    ? lazy(() => import("./DevRoleLogins"))
+    ? lazy(() => import("./features/DevRoleLogins"))
     : null;
 
 type Row = Record<string, unknown> & { id: string };
@@ -1068,7 +1075,7 @@ function Login({
           <div className="setup-note">
             <strong>Connect your Firebase project</strong>
             <p>
-              Copy <code>.env.example</code> to <code>.env</code>, add your
+              Copy <code>docs/.env.example</code> to <code>.env</code>, add your
               Firebase web configuration and server credentials, then restart.
               See the dashboard README for setup.
             </p>

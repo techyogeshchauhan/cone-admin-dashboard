@@ -1,4 +1,4 @@
-import { useBranding } from "./Branding";
+import { useBranding } from "../components/Branding";
 import { useEffect, useState } from "react";
 import {
   Mail,
@@ -10,9 +10,9 @@ import {
   CheckCircle2,
   UserRound,
 } from "lucide-react";
-import { request } from "./firebase";
-import type { Actor } from "../shared/schema";
-import { LoadMore, usePagedList } from "./paging";
+import { request } from "../lib/firebase";
+import type { Actor } from "../../shared/schema";
+import { LoadMore, usePagedList } from "../lib/paging";
 type Schedule = {
   title: string;
   day: string;

@@ -1,5 +1,5 @@
 // Real-database integration check. Uses the application's actual routes and Firebase.
-// Run: npx tsx server/verify-test-accounts.ts
+// Run: npx tsx server/scripts/verify-test-accounts.ts
 // Reads the mobile app's seed data and google-services.json from APP_REPO_DIR
 // (default ../Cone, the separate Flutter app repository).
 import "dotenv/config";
@@ -14,8 +14,8 @@ process.env.NODE_ENV = "test";
 process.env.APP_ENV = "test";
 process.env.TEST_IN_APP_EMAIL_VERIFICATION = "true";
 process.env.FIREBASE_PROJECT_ID = "conferencemanagement-239a3";
-const { app } = await import("./index.js");
-const { auth, db } = await import("./firebase.js");
+const { app } = await import("../index.js");
+const { auth, db } = await import("../firebase.js");
 const api = supertest(app);
 const appRepo = path.resolve(process.env.APP_REPO_DIR || "../Cone");
 const seed = JSON.parse(readFileSync(path.join(appRepo, "tools/seed/seed_data.json"), "utf8"));

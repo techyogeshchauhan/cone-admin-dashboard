@@ -4,7 +4,7 @@ Reviewed 22 October 2026. Scope: `cone-admin-dashboard` and its backend only.
 
 **Decision: local checks pass; production deployment remains blocked.** Production index metadata was retrieved read-only. Usage metrics returned 403. Remote process inventory and staging validation remain incomplete. This review does not establish that production quota exhaustion has been resolved.
 
-At review completion, no commit, push, deployment, IAM change, production document query/test/seed, or production service modification had been performed. This review added documentation and sanitized index evidence; it did not change runtime code. See [the implementation report](../firebase_quota_remediation_report.md) for the preceding implementation.
+At review completion, no commit, push, deployment, IAM change, production document query/test/seed, or production service modification had been performed. This review added documentation and sanitized index evidence; it did not change runtime code. See [the implementation report](firebase_quota_remediation_report.md) for the preceding implementation.
 
 Publication follow-up: the user subsequently authorized committing and pushing all pending dashboard changes. This includes the existing documentation/asset moves into `docs/`, the supplied audit report, and the existing Firebase web SDK update to `^12.19.0` with its lockfile. The participant workbook remains excluded, including its copy under `docs/`. This Git publication authorization does not approve production deployment, IAM changes, index provisioning, or service changes. The deployment blockers below remain in effect.
 

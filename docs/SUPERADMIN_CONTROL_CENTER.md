@@ -12,7 +12,7 @@ Open the dashboard, sign in as Super Admin, and select **Control Center** in the
 | Roles | Create custom roles; rename and describe roles; modify built-in role presets; activate/deactivate eligible roles |
 | Permissions | Set read, write, and archive permissions for supported conference modules; policies are validated on the server |
 | Conference operations | Manage participants, programme, disciplines, papers, venues, staff/VIP assignments, fees, passes, and coupons through the existing management pages |
-| Runtime settings | Pause delegated writes, enable/disable imports, uploads, email operations/delivery, meal redemption, and delegated exports |
+| Runtime settings | Pause delegated writes, enable/disable imports, uploads, email operations/delivery, meal redemption, and delegated exports; show or hide the sign-in page's "DEVELOPMENT / TESTING ONLY" one-click logins |
 | Session policy | Configure maximum API session age from 15 to 1,440 minutes; sensitive operations retain a separate five-minute recent-authentication requirement |
 | Upload policy | Configure the image size limit within the server's existing hard cap of 5 MB |
 | Workspace presentation | Set application display name and a workspace announcement; clients refresh these on navigation/focus and periodically |
@@ -42,6 +42,8 @@ Password-reset and verification actions queue emails through the normal worker. 
 ## Operational switches
 
 Runtime settings are stored in `applicationSettings/runtime` and enforced by the dashboard API. The email worker also observes the email-enabled flag before claiming new jobs. Turning a switch off cannot undo a request or SMTP delivery already in flight.
+
+The **Sign-in page** switch (`devRoleLoginVisible`, off by default) decides whether the "DEVELOPMENT / TESTING ONLY" one-click logins appear on the sign-in page. Off removes the section and makes `/api/dev/role-login` answer 404, so the logins are disabled, not just hidden. Only Super Admin can change it. It only has an effect where the server already allows development logins (`APP_ENV` development/test, `ENABLE_ADMIN_TEST_ACCOUNTS=true`, `ENABLE_DASHBOARD_ROLE_LOGIN=true`); it cannot enable them in production.
 
 Super Admin can still use Control Center when delegated writes are paused. Emergency maintenance mode remains available through the linked Application Settings page. Registration-open/publication metadata and the existing mobile app require their own explicit integration; they are not presented as universal server-side restrictions.
 
