@@ -97,6 +97,9 @@ export const runtimeSchema = z
     maxUploadMb: z.number().int().min(1).max(5),
     applicationName: z.string().trim().min(2).max(100),
     announcement: z.string().max(1000),
+    // Shows the "DEVELOPMENT / TESTING ONLY" one-click logins on the sign-in
+    // page. Off by default; only a Super Admin can change it (Control Center).
+    devRoleLoginVisible: z.boolean(),
     version: z.number().int().min(0),
   })
   .strict();
@@ -111,6 +114,7 @@ export const runtimeDefaults: z.infer<typeof runtimeSchema> = {
   maxUploadMb: 5,
   applicationName: "CONE",
   announcement: "",
+  devRoleLoginVisible: false,
   version: 0,
 };
 export function checkAdminChange(

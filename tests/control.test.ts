@@ -160,6 +160,13 @@ describe("Super Admin lockout protection", () => {
 describe("Operational configuration", () => {
   it("validates safe defaults", () =>
     expect(runtimeSchema.parse(runtimeDefaults)).toEqual(runtimeDefaults));
+  it("hides the development one-click logins until a Super Admin shows them", () => {
+    expect(runtimeDefaults.devRoleLoginVisible).toBe(false);
+    expect(
+      runtimeSchema.safeParse({ ...runtimeDefaults, devRoleLoginVisible: "yes" })
+        .success,
+    ).toBe(false);
+  });
   it("bounds upload sizes and session duration", () => {
     expect(
       runtimeSchema.safeParse({ ...runtimeDefaults, maxUploadMb: 50 }).success,

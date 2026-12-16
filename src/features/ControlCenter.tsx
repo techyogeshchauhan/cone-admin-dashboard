@@ -631,6 +631,7 @@ export default function ControlCenter({
                     "emailEnabled",
                     "redemptionsEnabled",
                     "exportsEnabled",
+                    "devRoleLoginVisible",
                   ].map((key) => [key, data.has(key)]),
                 ),
               };
@@ -694,6 +695,23 @@ export default function ControlCenter({
                 {title}
               </label>
             ))}
+            <h3 className="control-subheading">Sign-in page</h3>
+            <label className="checkbox">
+              <input
+                type="checkbox"
+                name="devRoleLoginVisible"
+                defaultChecked={runtime.devRoleLoginVisible}
+              />
+              Show &ldquo;DEVELOPMENT / TESTING ONLY&rdquo; one-click logins
+            </label>
+            <p className="inline-note">
+              Off removes the section from the sign-in page and the server
+              refuses one-click logins. Only Super Admin can change this.
+              {system &&
+                !(system.security as { roleShortcutsEnabled?: boolean })
+                  ?.roleShortcutsEnabled &&
+                " This server has development logins switched off in its environment, so the section stays hidden either way."}
+            </p>
             <button className="primary" disabled={busy}>
               Save runtime configuration
             </button>

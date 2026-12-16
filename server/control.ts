@@ -8,6 +8,7 @@ import path from "node:path";
 import { z } from "zod";
 import { auth, db } from "./firebase.js";
 import { recordAudit, type AuditEntry } from "./activity-log.js";
+import { roleLoginEnvironmentEnabled } from "./admin-test-access.js";
 import { personSearchKeys } from "../shared/search.js";
 import { type Actor, accessRoles, userSchema } from "../shared/schema.js";
 import {
@@ -476,7 +477,8 @@ controlRouter.get("/system", async (_req, res) => {
     security: {
       mfaRequired: process.env.REQUIRE_ADMIN_MFA !== "false",
       testAccountsEnabled: process.env.ENABLE_ADMIN_TEST_ACCOUNTS === "true",
-      roleShortcutsEnabled: process.env.ENABLE_DASHBOARD_ROLE_LOGIN === "true",
+      // Server flags allow one-click logins; the runtime switch decides if shown.
+      roleShortcutsEnabled: roleLoginEnvironmentEnabled(),
       smtpEncryptionConfigured: !!process.env.CONFIG_ENCRYPTION_KEY,
       passSigningConfigured: !!process.env.PASS_SIGNING_SECRET,
     },

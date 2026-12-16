@@ -46,7 +46,7 @@ GOOGLE_APPLICATION_CREDENTIALS=/var/www/cone/firebase-service-account.json
 STORAGE_ROOT=/var/www/cone/storage
 ```
 
-Public one-click test logins (temporary, testing only) additionally need `ENABLE_DASHBOARD_ROLE_LOGIN=true`, `VITE_ENABLE_DASHBOARD_ROLE_LOGIN=true`, `ALLOW_REMOTE_ROLE_LOGIN=true`, `VITE_ALLOW_REMOTE_ROLE_LOGIN=true` and `storage/admin-test-credentials.json`. To turn them off, set the first two to `false`, delete the other two lines and the credentials file, then run `deploy.sh`.
+Public one-click test logins (temporary, testing only) additionally need `ENABLE_DASHBOARD_ROLE_LOGIN=true`, `VITE_ENABLE_DASHBOARD_ROLE_LOGIN=true`, `ALLOW_REMOTE_ROLE_LOGIN=true`, `VITE_ALLOW_REMOTE_ROLE_LOGIN=true` and `storage/admin-test-credentials.json`. To turn them off, set the first two to `false`, delete the other two lines and the credentials file, then run `deploy.sh`. With the flags set, the logins stay hidden until a Super Admin turns on **Control Center > Runtime configuration > Sign-in page**; turning that off hides and disables them again without a redeploy.
 
 ## First-time setup on a new server
 

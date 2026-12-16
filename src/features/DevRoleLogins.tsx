@@ -1,6 +1,26 @@
+import { useEffect, useState } from "react";
 import { ArrowUpRight, FlaskConical } from "lucide-react";
 import { dashboardTestRoles } from "../../shared/dashboard-test-roles";
 import type { AccessRole } from "../../shared/schema";
+// Shown only while the Super Admin's Control Center switch is on (and the
+// server allows development logins). Until the answer arrives, or if it
+// cannot be read, nothing is rendered.
+function useShownBySuperAdmin() {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    let active = true;
+    fetch(`${import.meta.env.VITE_API_BASE_URL || "/api"}/public/dev-role-login`, {
+      cache: "no-store",
+    })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((value) => active && setVisible(value?.visible === true))
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+  return visible;
+}
 export default function DevRoleLogins({
   busy,
   onLogin,
@@ -8,6 +28,7 @@ export default function DevRoleLogins({
   busy: boolean;
   onLogin: (role: AccessRole) => Promise<void>;
 }) {
+  if (!useShownBySuperAdmin()) return null;
   return (
     <section className="dev-role-logins" aria-labelledby="dev-role-title">
       <div className="dev-role-heading">

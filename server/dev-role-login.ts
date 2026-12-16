@@ -6,12 +6,25 @@ import { z } from "zod";
 import { auth, db } from "./firebase.js";
 import { accessRoles, type AccessRole } from "../shared/schema.js";
 import { firebaseOutage } from "./firebase-errors.js";
+import { roleLoginEnvironmentEnabled } from "./admin-test-access.js";
+import { runtimeConfiguration } from "./control.js";
+import { memo } from "./request-cache.js";
 type Credentials = { role: AccessRole; email: string; password: string };
 type Dependencies = {
   readCredentials: () => Promise<{ accounts: Credentials[] }>;
   verifyAccount: (account: Credentials) => Promise<boolean>;
+  // The Super Admin's Control Center switch (runtime devRoleLoginVisible).
+  shownBySuperAdmin: () => Promise<boolean>;
 };
+// The sign-in page asks on every visit; saving runtime configuration evicts
+// the "switches" tag (cache-policy.ts), so a change applies at once.
+const visibility = memo<boolean>({ tags: ["switches"] });
 const defaults: Dependencies = {
+  shownBySuperAdmin: () =>
+    visibility(
+      "devRoleLoginVisible",
+      async () => (await runtimeConfiguration()).devRoleLoginVisible,
+    ),
   readCredentials: async () =>
     JSON.parse(
       await readFile(
@@ -45,17 +58,26 @@ export function registerDevRoleLogin(
   app: Express,
   dependencies: Dependencies = defaults,
 ) {
+  // Public: the sign-in page renders the section only when this is true. It
+  // reveals nothing beyond whether the section is shown.
+  app.get("/api/public/dev-role-login", async (_req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    let visible = false;
+    try {
+      visible =
+        roleLoginEnvironmentEnabled() &&
+        (await dependencies.shownBySuperAdmin());
+    } catch {
+      // Fail closed: an unreadable setting hides the section.
+    }
+    res.json({ visible });
+  });
   app.post(
     "/api/dev/role-login",
     rateLimit({ windowMs: 60_000, limit: 30 }),
     async (req, res) => {
       res.setHeader("Cache-Control", "no-store");
-      if (
-        process.env.NODE_ENV === "production" ||
-        !["development", "test"].includes(process.env.APP_ENV || "") ||
-        process.env.ENABLE_ADMIN_TEST_ACCOUNTS !== "true" ||
-        process.env.ENABLE_DASHBOARD_ROLE_LOGIN !== "true"
-      )
+      if (!roleLoginEnvironmentEnabled())
         return void res.status(404).json({ error: "Not found" });
       let origin: URL;
       try {
@@ -84,6 +106,17 @@ export function registerDevRoleLogin(
         return void res
           .status(403)
           .json({ error: "Local browser access only" });
+      // Hidden by the Super Admin means switched off, not just out of sight.
+      try {
+        if (!(await dependencies.shownBySuperAdmin()))
+          return void res.status(404).json({ error: "Not found" });
+      } catch (error) {
+        return void res.status(503).json({
+          error:
+            firebaseOutage(error)?.message ??
+            "Cannot read the sign-in settings. Try again shortly.",
+        });
+      }
       const parsed = z
         .object({ role: z.enum(accessRoles) })
         .strict()
