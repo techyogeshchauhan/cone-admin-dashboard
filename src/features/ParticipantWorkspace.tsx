@@ -15,6 +15,7 @@ import { request } from "../lib/firebase";
 import type { Actor } from "../../shared/schema";
 import { LoadMore, usePagedList } from "../lib/paging";
 import StatusBadge from "../ui/StatusBadge";
+import { roleName } from "../ui/format";
 type Schedule = {
   title: string;
   day: string;
@@ -80,7 +81,7 @@ export default function ParticipantWorkspace({ actor }: { actor: Actor }) {
         </h2>
         <p className="pass-card-name">
           {profile.fullName || actor.fullName}
-          <span> · {profile.role || actor.role.replaceAll("_", " ")}</span>
+          <span> · {roleName(profile.role || actor.role)}</span>
         </p>
         <p className="participant-note">
           <Smartphone size={15} aria-hidden="true" />

@@ -11,11 +11,13 @@ This repository holds the admin dashboard and its API server (React + Vite front
 
 ```text
 src/                 React dashboard (entry: index.html -> src/main.tsx)
-  App.tsx            app shell: sign-in, navigation and screen routing
-  components/        shared UI: branding, splash screen, search box, dialogs
-  features/          one module per dashboard screen (control center, imports, email, ...)
-  lib/               API/Firebase client and paging hooks
-  styles/            global stylesheets
+  app/               sign-in state, the shell (sidebar, header) and routes.ts, the page list
+  pages/             pages built from shared parts: sign-in, overview, record lists, meal desk, ...
+  ui/                shared parts: data table, dialogs, page header, status badges, pagination
+  components/        branding, splash screen, conference showcase, search box
+  features/          larger feature modules (control center, imports, email, passes, ...)
+  lib/               page-address router, API/Firebase client and paging hooks
+  styles/            design tokens (tokens.css) and the stylesheets built on them
 server/              Express API (index.ts) and email worker (worker.ts)
   scripts/           one-off CLI tasks run through npm scripts (bootstrap, provisioning, backfills)
 shared/              types, schemas and rules used by both the dashboard and the API
@@ -29,7 +31,7 @@ docs/                this README, feature guides and .env templates
   product/           product overview and marketing documentation
   reports/           dated audits and Firebase reviews (point-in-time records)
   assets/            source logo images and screenshots used in the docs
-  presentations/     slide decks
+  presentations/     slide decks, kept out of Git because this repository is public
 storage/, logs/      runtime data (ignored by Git)
 ```
 
@@ -47,11 +49,11 @@ Put people in a JSON file under `storage/` (ignored by Git) and run `npm run pro
 
 ## Role-aware interface
 
-The dashboard now uses a shared navy/teal design system with role accents, task-focused welcome cards, grouped navigation, and a feature finder. Home actions are generated from the signed-in user's actual permissions: Super Admin emphasizes system/access controls; conference administrators and organizers emphasize event coordination; registration staff see participant/import/fee work; programme staff see sessions/papers/venues; Meal Desk focuses on redemption; Participant sees only their own conference information.
+The dashboard uses one design system: neutral greys, one blue accent and the Geist typeface, with each role shown only as a coloured marker on its role badge. Navigation is grouped, with a feature finder (Ctrl+K), and each page's actions sit in its page header. Every page has its own address (for example `/participants?status=confirmed`), so pages and filtered lists can be bookmarked; a role that cannot open a page is sent to its home page. The overview's greeting shortcuts are generated from the signed-in user's actual permissions: Super Admin emphasizes system/access controls; conference administrators and organizers emphasize event coordination; registration staff see participant/import/fee work; programme staff see sessions/papers/venues; Meal Desk focuses on redemption; Participant sees only their own conference information.
 
 The Participant page reads the authenticated user's own registration through `/api/profile`, including their schedule and issued meal arrangements. It does not expose a participant directory or another user's records. Manual and development one-click logins remain available.
 
-Shared styling is in `src/dashboard-theme.css`; role-specific presentation and shortcuts are in `src/RoleWorkspace.tsx`. The mobile/tablet drawer supports navigation search, backdrop dismissal, Escape, focus trapping, and inactive off-screen content. Tables scroll within their panels on small screens; dialogs, forms, and cards adapt to the viewport. Motion follows the system's reduced-motion preference.
+Styles are in `src/styles/`, built on the tokens in `tokens.css`. Pages, their addresses and permissions, and each role's name, colour and shortcuts are in `src/app/routes.ts`. The mobile/tablet drawer supports navigation search, backdrop dismissal, Escape, focus trapping, and inactive off-screen content. Tables scroll within their panels on small screens; dialogs, forms, and cards adapt to the viewport. Motion follows the system's reduced-motion preference.
 
 Browser checks cover all seven test roles at 1440px desktop, 834px tablet, and 390px mobile widths, in addition to existing login, participant editing, and Control Center workflows.
 
@@ -85,22 +87,6 @@ Dedicated role-specific Firebase dashboard accounts have been provisioned separa
 Use `APP_ENV=development` and `ENABLE_ADMIN_TEST_ACCOUNTS=true` for these accounts. The development-only MFA exemption requires the account marker, matching reserved email, and signed Firebase test claim together. Production rejects marked test accounts; real administrative accounts retain the normal MFA requirement. Never use these fixtures as production credentials.
 
 Run `npm run setup:admin-test-accounts` to reapply this explicit development fixture setup with Firebase Admin credentials. It reuses the locally saved passwords, verifies Firebase sign-in, and does not modify unrelated participant or admin accounts. Restart the API after changing environment flags. Keep the generated credential file private.
-
-> **Current testing login:** the APK connects directly to Firebase using the six
-> fictional demo accounts. Enter the exact registered name, email and mobile and
-> tap Continue. No testing API URL, custom-token signer, OTP, email or manual
-> verification is required. Roles and dashboard data are read from live Firestore.
->
-> Build: `flutter build apk --release` from the Flutter project root.
-> First-time setup/refresh: `node tools/seed/setup_direct_demo_login.mjs` with ADC.
-> The generated `assets/testing/demo_login.json` is ignored by Git and contains
-> credentials only for the six fictional demo accounts, never admin credentials.
-> These demo credentials are bundled into the testing APK and are extractable;
-> this is deliberately a demo-only build. Disable it with
-> `--dart-define=DIRECT_DEMO_LOGIN=false` before restoring other login modes.
-> Previous API/verification setup sections below describe retained alternatives
-> and are not required for the current direct-login testing flow.
-
 
 React + TypeScript + Vite frontend, Express + TypeScript API, Firebase Authentication, and Cloud Firestore. Image bytes stay on the local VPS filesystem. This project lives independently from the Flutter application and preserves its `people`, `conference/main`, `couponIndex`, and `mealRedemptions` data contracts.
 
@@ -231,17 +217,6 @@ exercise both application verification routes and real Firebase sign-in, then
 read back verification status. The command retains existing Auth users and
 associated data. It writes to the live database and sends no email.
 
-For a testing APK, point it at this API using a device-reachable HTTPS address:
-
-```powershell
-flutter build apk --release --dart-define=IN_APP_EMAIL_VERIFICATION=true --dart-define=TEST_VERIFICATION_API_URL=https://YOUR-TEST-API
-```
-
-Run Flutter commands from the separate app repository. The local integration
-check runs the real Express routes against live Firebase, without deploying an
-API or claiming that an installed APK has been exercised on a physical device.
-
-
 ### Temporary automatic verification on Continue
 
 The mobile app now skips the manual verification page by default in testing.
@@ -256,35 +231,16 @@ caller that already has `iam.serviceAccounts.signBlob` on it. Missing signing
 permissions return a configuration error without falling back to email delivery.
 The existing verification routes remain available for restoration using the mobile
 build flag `AUTO_VERIFY_EMAIL=false`. The API remains limited to test/development.
-### Building a connected testing APK
-
-The installed APK must include the real testing API address; the admin `.env`
-file is not automatically included in Flutter builds. The Android release
-manifest includes INTERNET permission.
-
-From the project root, use:
-
-```powershell
-.\tools\build_test_apk.ps1 -ApiUrl https://YOUR-ACTUAL-TEST-API
-```
-
-Replace the example with the real HTTPS API origin. The script rejects
-placeholders and localhost, checks the API health and automatic Continue route
-using the existing presenter account, then embeds the URL and builds the APK.
-The preflight marks that test account Verified but does not send email. If the
-server is unavailable or lacks signing credentials, no APK is built. Reinstall
-the resulting `build/app/outputs/flutter-apk/app-release.apk` on the phone.
-The presenter login name is exactly `Aarav Mehra` (not `Arav Mehra`).
 
 ### Dashboard-created credentials and development email delivery
 
-Use **User Management ? Add user** to create a Firebase Authentication account, assign an active dashboard role, and create the linked mobile registration. Enter a password of at least 12 characters. **Add participant** creates the participant registration, Firebase login and participant dashboard access together. Passwords are stored only by Firebase Authentication; profiles, audit logs and email jobs do not contain them.
+Use **User Management > Add user** to create a Firebase Authentication account, assign an active dashboard role, and create the linked mobile registration. Enter a password of at least 12 characters. **Add participant** creates the participant registration, Firebase login and participant dashboard access together. Passwords are stored only by Firebase Authentication; profiles, audit logs and email jobs do not contain them.
 
 Existing identities can receive dashboard access through User Management without re-creating the Firebase account. Only Super Admin can change an existing identity's password. Editing a dashboard role preserves the user's separate conference role and existing programme/coupon data. Changing a role revokes existing sessions; sign in again to use the new permissions.
 
 In development/test only, with `TEST_IN_APP_EMAIL_VERIFICATION=true`, newly provisioned identities are marked verified by the trusted API so password login works without an email-verification step. Production does not apply this bypass. Super Admin MFA remains required outside the dedicated development fixtures. Invitations in this development mode contain password setup instructions without a verification link.
 
-The mobile login now accepts a password for dashboard-created accounts alongside the existing name/email/mobile fields. Leave it blank for the existing bundled demo accounts. Rebuild/reinstall the mobile app to see this field. Dashboard roles control the web dashboard; conference roles control the mobile interface.
+Dashboard roles control the web dashboard; conference roles control the mobile interface.
 
 `npm run dev` now starts the API, frontend **and email worker**. Restart an existing development command to load this change and environment values. Production still requires the separate `npm run worker:production` process. SMTP connection tests send immediately; invitations and template messages are queued. Saving a template or SMTP settings alone does not send email.
 
@@ -296,14 +252,9 @@ Super Admin overview KPI cards and all six People at the centre categories open 
 
 Recent activity uses the eight newest existing audit events, including action, actor, target and an India-time timestamp, with links to the appropriate management section. The audit query is permission-gated and runs concurrently with the existing overview queries. Users without audit access retain the recent-imports view. No new event store or frontend request is required.
 
-### Login UI update — OTP plan awaiting approval
-
-The mobile login password field has been removed. The mobile form now uses Name, Email ID, Mobile Number and Continue with the existing development flow. The earlier password-field instructions above are superseded for the mobile UI. The default demo login still supports its bundled fixtures; removing the field does not enable arbitrary new accounts through a name/email/mobile-only production login. Backend password provisioning and the separate React admin login have not been migrated in this step. See `EMAIL_OTP_IMPLEMENTATION_PLAN.md` for the proposed numeric email OTP flow and approval boundary. No OTP email sending has been enabled.
-
-
 ### Optional numeric email OTP implementation
 
-The approved mobile-first OTP implementation is on the local `feature/email-otp-auth` branch. See [OTP_IMPLEMENTATION.md](OTP_IMPLEMENTATION.md) for configuration and staging steps. Current demo/no-email settings and separate admin MFA login are retained. OTP endpoints are disabled unless explicitly enabled; live rules and providers have not been changed.
+The mobile app's email OTP sign-in API (`/api/auth/email-otp/*`) is part of this server. See [OTP_IMPLEMENTATION.md](OTP_IMPLEMENTATION.md) for configuration and staging steps. Current demo/no-email settings and separate admin MFA login are retained. OTP endpoints are disabled unless explicitly enabled; live rules and providers have not been changed.
 
 ### App Branding
 
