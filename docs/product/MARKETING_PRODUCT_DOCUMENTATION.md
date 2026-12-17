@@ -132,9 +132,9 @@ graph TD
 
 | Environment | Host / URL | Purpose |
 |---|---|---|
-| **Production Dashboard** | `https://cone.ved.bio` | Live SaaS administration portal, API backend, and public conference showcase. |
-| **Production Health Probe** | `https://cone.ved.bio/api/health` | Automated uptime monitoring and load-balancer heartbeat check. |
-| **Public Showcase API** | `https://cone.ved.bio/api/public/conference` | Unauthenticated public event metadata endpoint for website integrations. |
+| **Production Dashboard** | `https://cone.vedam.dev` | Live SaaS administration portal, API backend, and public conference showcase. |
+| **Production Health Probe** | `https://cone.vedam.dev/api/health` | Automated uptime monitoring and load-balancer heartbeat check. |
+| **Public Showcase API** | `https://cone.vedam.dev/api/public/conference` | Unauthenticated public event metadata endpoint for website integrations. |
 | **Local Development** | `http://127.0.0.1:3000` | Local developer dashboard (API running on `http://127.0.0.1:8080`). |
 
 ---
@@ -276,7 +276,7 @@ The marketing team can seamlessly connect the public company website with the CO
 
 ```mermaid
 graph LR
-    CompanyWeb["Marketing Website\n(Company / Event Portal)"] -->|1. Sign In Redirect| SaaSApp["CONE Dashboard\nhttps://cone.ved.bio"]
+    CompanyWeb["Marketing Website\n(Company / Event Portal)"] -->|1. Sign In Redirect| SaaSApp["CONE Dashboard\nhttps://cone.vedam.dev"]
     CompanyWeb -->|2. GET /api/public/conference| DynamicWidget["Dynamic Event Widget\n(Dates, Theme, Logos)"]
     CompanyWeb -->|3. Submit Lead / Demo| Webhook["Lead Webhook / CRM\n(Marketing Intake)"]
     CompanyWeb -->|4. Download App| AppStores["Mobile App Download\n(Android / iOS APK)"]
@@ -288,13 +288,13 @@ graph LR
 
 1. **Dashboard Portal Redirection:**
    * Provide a prominent **"Sign In"** or **"Conference Portal"** button in the main website navigation header.
-   * **Target URL:** `https://cone.ved.bio/`
+   * **Target URL:** `https://cone.vedam.dev/`
    * Target attribute: `target="_blank"` or direct window redirect.
 2. **Participant Portal Access:**
-   * For attendees checking personal schedules or passes, redirect them to `https://cone.ved.bio/`. Upon sign-in, the system automatically detects their `participant` role and navigates directly to their personal workspace.
+   * For attendees checking personal schedules or passes, redirect them to `https://cone.vedam.dev/`. Upon sign-in, the system automatically detects their `participant` role and navigates directly to their personal workspace.
 3. **No Direct Public Self-Signup URL:**
    * Because CONE restricts participant creation to authorized batch spreadsheet imports or administrative invites, the website should not link to a bare signup URL.
-   * New administrators receive invite links via email formatted as: `https://cone.ved.bio/?invitation=<TOKEN>`.
+   * New administrators receive invite links via email formatted as: `https://cone.vedam.dev/?invitation=<TOKEN>`.
 
 ---
 
@@ -416,7 +416,7 @@ The repository stores pre-verified visual assets and automated test captures dem
 * **Current Operational Host:** Uttarakhand State Council for Science and Technology (UCOST), Government of Uttarakhand, India.
 * **Host Address:** Vigyan Dham, Jhajra, Dehradun, Uttarakhand, India.
 * **Official Website:** `https://ucost.in`
-* **Production SaaS URL:** `https://cone.ved.bio`
+* **Production SaaS URL:** `https://cone.vedam.dev`
 * **General Technical & Administrative Inquiries:** `To Be Confirmed` *(Specific designated corporate sales/support email should be supplied by marketing administration)*.
 
 ---

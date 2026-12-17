@@ -109,13 +109,13 @@ Ye changes push **nahi** kiye gaye. App ka developer inhe apply karega.
    ```
 3. **Check:**
    ```bash
-   curl -s -X POST https://cone.ved.bio/api/auth/test-login \
+   curl -s -X POST https://cone.vedam.dev/api/auth/test-login \
      -H 'Content-Type: application/json' \
      -d '{"name":"Aarav Mehra","email":"presenter@gmail.com","mobile":"9876543210"}' | head -c 80; echo
    ```
    - `{"token":"...` aaye to sab sahi hai.
    - `Sign in to continue` aaye to ya to deploy nahi hua, ya env line load nahi hui.
-4. **APK:** app ke changes apply karke naya APK build karo, aur `AUTH_API_URL` mein naye API server ka address do (live: `https://cone.ved.bio`).
+4. **APK:** app ke changes apply karke naya APK build karo, aur `AUTH_API_URL` mein naye API server ka address do (live: `https://cone.vedam.dev`). Purana `https://cone.ved.bio` abhi bhi API chalata hai, isliye purane APK kaam karte rahenge.
 
 ## Naya test account kaise banayein ya hatayein
 

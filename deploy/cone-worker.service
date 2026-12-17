@@ -1,5 +1,5 @@
 [Unit]
-Description=CONE email worker (cone.ved.bio)
+Description=CONE email worker (cone.vedam.dev)
 After=network-online.target
 Wants=network-online.target
 
