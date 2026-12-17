@@ -22,7 +22,12 @@ import {
 import DataTable from "../ui/DataTable";
 import { Empty, Loading, Message } from "../ui/Feedback";
 import StatCard, { type StatTone } from "../ui/StatCard";
-import { formatDateTime, formatRelative, greeting } from "../ui/format";
+import {
+  formatDateTime,
+  formatRelative,
+  greeting,
+  roleName,
+} from "../ui/format";
 import { searchFromFilter, type ParticipantFilter } from "./Records";
 import { type Row } from "./record-fields";
 
@@ -210,7 +215,9 @@ export default function Overview({ actor }: { actor: Actor }) {
             {roleEntries.length ? (
               <div className="bars">
                 {roleEntries.map(([role, count]) => {
-                  const name = role === "organiser" ? "Organizer" : role;
+                  const name = roleName(
+                    role === "organiser" ? "organizer" : role,
+                  );
                   return (
                     <button
                       type="button"

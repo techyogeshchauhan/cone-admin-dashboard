@@ -1,4 +1,4 @@
-import { label } from "./format";
+import { roleName } from "./format";
 
 type Tone = "success" | "warning" | "danger" | "info" | "neutral";
 
@@ -40,6 +40,8 @@ export function statusTone(value: unknown): Tone {
 
 export default function StatusBadge({ value }: { value: unknown }) {
   return (
-    <span className={`badge badge-${statusTone(value)}`}>{label(value)}</span>
+    <span className={`badge badge-${statusTone(value)}`}>
+      {roleName(value)}
+    </span>
   );
 }

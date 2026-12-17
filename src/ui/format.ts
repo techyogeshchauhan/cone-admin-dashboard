@@ -5,6 +5,16 @@ export function label(value: unknown): string {
   return String(value).replaceAll("_", " ");
 }
 
+// A conference or dashboard role id as people write it. The rest reads
+// right once underscores become spaces and CSS capitalises the words.
+const roleNames: Record<string, string> = {
+  vip: "VIP",
+  superadmin: "Super Admin",
+};
+export function roleName(value: unknown): string {
+  return roleNames[String(value ?? "").toLowerCase()] || label(value);
+}
+
 // "registrationStatus" → "Registration status".
 export function humanize(key: string): string {
   const words = key
