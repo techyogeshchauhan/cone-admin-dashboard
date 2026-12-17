@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  roleDesign,
-  permittedShortcuts,
-} from "../src/features/RoleWorkspace.js";
+import { roleDesign, permittedShortcuts } from "../src/app/routes.js";
 import { accessRoles, type Actor } from "../shared/schema.js";
 const links = [
   { key: "overview", label: "Overview", permission: "reports" },

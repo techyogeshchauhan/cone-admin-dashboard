@@ -1,0 +1,132 @@
+/* CONE design tokens. Every colour, size and radius in the dashboard comes
+   from here; change the accent or a neutral in one place. */
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/fonts/GeistMono-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Neutrals, cool grey. */
+  --gray-25: #fcfcfd;
+  --gray-50: #f7f8fa;
+  --gray-100: #f1f3f6;
+  --gray-150: #eaedf1;
+  --gray-200: #e4e7ec;
+  --gray-300: #d0d5dd;
+  --gray-400: #98a2b3;
+  --gray-500: #667085;
+  --gray-600: #475467;
+  --gray-700: #344054;
+  --gray-800: #1d2939;
+  --gray-900: #101828;
+
+  /* One brand accent. White text on it, and it on white, both pass 4.5:1. */
+  --accent: #2e5bff;
+  --accent-hover: #1f47e0;
+  --accent-active: #1a3cc0;
+  --accent-soft: #eef2ff;
+  --accent-soft-hover: #e0e7ff;
+  --accent-border: #c7d2fe;
+  --accent-ring: rgb(46 91 255 / 0.22);
+  --accent-ink: #1e3a9e;
+
+  /* Status colours, used for meaning only. */
+  --success: #067647;
+  --success-solid: #17b26a;
+  --success-soft: #ecfdf3;
+  --success-border: #abefc6;
+  --warning: #b54708;
+  --warning-solid: #f79009;
+  --warning-soft: #fffaeb;
+  --warning-border: #fedf89;
+  --danger: #d92d20;
+  --danger-hover: #b42318;
+  --danger-soft: #fef3f2;
+  --danger-border: #fecdca;
+  --info: #175cd3;
+  --info-soft: #eff8ff;
+  --info-border: #b2ddff;
+  --violet: #5925dc;
+  --violet-soft: #f4f3ff;
+  --violet-border: #d9d6fe;
+
+  /* Roles. */
+  --canvas: var(--gray-50);
+  --surface: #ffffff;
+  --surface-subtle: #f9fafb;
+  --surface-hover: var(--gray-100);
+  --border: var(--gray-200);
+  --border-strong: var(--gray-300);
+  --text: var(--gray-900);
+  --text-secondary: var(--gray-600);
+  --text-muted: var(--gray-500);
+  --text-faint: var(--gray-400);
+  --sidebar-bg: #ffffff;
+
+  /* Type. */
+  --font-sans:
+    "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono:
+    "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --text-xl: 24px;
+  --text-2xl: 30px;
+
+  /* Space, on a 4px grid. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Shape. */
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --radius-full: 999px;
+  --shadow-xs: 0 1px 2px rgb(16 24 40 / 0.05);
+  --shadow-sm: 0 1px 3px rgb(16 24 40 / 0.08), 0 1px 2px rgb(16 24 40 / 0.04);
+  --shadow-overlay:
+    0 20px 40px -8px rgb(16 24 40 / 0.18), 0 6px 12px -4px rgb(16 24 40 / 0.08);
+  --focus-ring: 0 0 0 3px var(--accent-ring);
+
+  /* Layout. */
+  --sidebar-width: 252px;
+  --topbar-height: 56px;
+  --content-max: 1440px;
+  --control-height: 36px;
+
+  /* Motion. */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --duration: 140ms;
+
+  /* Set per signed-in role, as a small identity marker only. */
+  --role-accent: var(--accent);
+
+  color-scheme: light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration: 0ms;
+  }
+}

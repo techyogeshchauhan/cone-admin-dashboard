@@ -95,21 +95,21 @@ test("Super Admin deletes a user from Users & access after confirming", async ({
     .click();
   await page
     .getByRole("navigation", { name: "Main navigation" })
-    .getByRole("button", { name: "Users & access", exact: true })
+    .getByRole("link", { name: "Users & access", exact: true })
     .click();
   await expect(
     page.getByRole("button", { name: "Delete Test Super Admin" }),
   ).toBeDisabled();
   const target = page.getByRole("button", { name: "Delete Test Staff" });
-  page.once("dialog", (dialog) => dialog.dismiss());
+  const confirmation = page.getByRole("alertdialog");
   await target.click();
+  await confirmation.getByRole("button", { name: "Cancel" }).click();
+  await expect(confirmation).toHaveCount(0);
   await expect(target).toBeVisible();
   expect(deletes).toEqual([]);
-  page.once("dialog", (dialog) => {
-    expect(dialog.message()).toContain("staff@example.org");
-    void dialog.accept();
-  });
   await target.click();
+  await expect(confirmation).toContainText("staff@example.org");
+  await confirmation.getByRole("button", { name: "Delete user" }).click();
   await expect(
     page.getByText("User login and dashboard access deleted."),
   ).toBeVisible();

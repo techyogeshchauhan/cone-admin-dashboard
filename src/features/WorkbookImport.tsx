@@ -6,6 +6,8 @@ import {
   problemFields,
 } from "../../shared/registration-columns";
 import { request } from "../lib/firebase";
+import { useConfirm } from "../ui/ConfirmDialog";
+import Stepper from "../ui/Stepper";
 import { LoadMore, useIncremental } from "../lib/paging";
 type Status = "ready" | "needs_fix" | "duplicate";
 type Row = {
@@ -374,6 +376,7 @@ export default function WorkbookImport({
   latestId: string;
   onChanged: () => void;
 }) {
+  const confirm = useConfirm();
   const [file, setFile] = useState<File | null>(null),
     [defaultRole, setDefaultRole] = useState("presenter"),
     [registrationStatus, setRegistrationStatus] = useState("pending"),
@@ -427,9 +430,11 @@ export default function WorkbookImport({
   async function commit() {
     if (!preview) return;
     if (
-      !window.confirm(
-        `Save ${count("ready")} participants and the original data of all ${preview.rows.length} rows${preview.summaries.length ? " plus the summary sheet" : ""}? ${mode === "update" ? "Existing participants with the same email will be updated." : "Existing participants are kept as they are."}`,
-      )
+      !(await confirm({
+        title: "Save this workbook?",
+        message: `Save ${count("ready")} participants and the original data of all ${preview.rows.length} rows${preview.summaries.length ? " plus the summary sheet" : ""}? ${mode === "update" ? "Existing participants with the same email will be updated." : "Existing participants are kept as they are."}`,
+        confirmLabel: "Save workbook",
+      }))
     )
       return;
     setBusy(true);
@@ -460,10 +465,15 @@ export default function WorkbookImport({
           <div>
             <h2>Import the full registration workbook</h2>
             <p>
-              Upload → automatic column matching on every sheet → review → save
+              Columns on every sheet are matched automatically; nothing is saved
+              until you review it.
             </p>
           </div>
         </div>
+        <Stepper
+          steps={["Upload", "Match columns", "Review", "Save"]}
+          current={preview ? 2 : file ? 1 : 0}
+        />
         <div className="upload-zone">
           <FileSpreadsheet size={36} />
           <h3>Upload the Excel exactly as you received it.</h3>

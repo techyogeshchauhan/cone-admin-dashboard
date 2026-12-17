@@ -9,10 +9,12 @@ import {
   Utensils,
   CheckCircle2,
   UserRound,
+  Smartphone,
 } from "lucide-react";
 import { request } from "../lib/firebase";
 import type { Actor } from "../../shared/schema";
 import { LoadMore, usePagedList } from "../lib/paging";
+import StatusBadge from "../ui/StatusBadge";
 type Schedule = {
   title: string;
   day: string;
@@ -56,69 +58,131 @@ export default function ParticipantWorkspace({ actor }: { actor: Actor }) {
   const profile = data?.profile || {};
   const schedule = data?.schedule || [];
   const coupons = profile.coupons || [];
+  // The programme, one heading per day in date order.
+  const days = [...new Set(schedule.map((item) => item.day))].sort();
+  const status = profile.registrationStatus;
   return (
-    <>
-      <div className="participant-summary">
-        <div className="panel identity-card">
-          <div className="identity-card-top">
-            <span className="identity-avatar">
-              <UserRound size={30} />
-            </span>
-            <span className="badge positive">
-              <CheckCircle2 size={13} />
+    <div className="participant-page">
+      <section
+        className="pass-card"
+        aria-label="Your registration"
+        data-status={status || "none"}
+      >
+        <div className="pass-card-top">
+          <span className="pass-card-icon" aria-hidden="true">
+            <Ticket size={20} />
+          </span>
+          <p className="eyebrow">Your registration</p>
+          {status && <StatusBadge value={status} />}
+        </div>
+        <h2 className="pass-card-id">
+          {profile.registrationId || "Conference account"}
+        </h2>
+        <p className="pass-card-name">
+          {profile.fullName || actor.fullName}
+          <span> · {profile.role || actor.role.replaceAll("_", " ")}</span>
+        </p>
+        <p className="participant-note">
+          <Smartphone size={15} aria-hidden="true" />
+          {profile.registrationId
+            ? `Open the ${branding.applicationName} mobile app to display your QR pass and redeemable meal coupons.`
+            : "Your dashboard access is active. Conference registrations are managed separately by your organizer."}
+        </p>
+      </section>
+      {error && (
+        <div className="message" role="alert">
+          {error}
+        </div>
+      )}
+      <div className="participant-grid">
+        <section className="panel identity-card" aria-label="Your profile">
+          <div className="panel-heading">
+            <div>
+              <h2>Profile</h2>
+              <p>How the conference team reaches you</p>
+            </div>
+            <span className="badge badge-success">
+              <CheckCircle2 size={12} aria-hidden="true" />
               Your account
             </span>
           </div>
-          <h2>{profile.fullName || actor.fullName}</h2>
-          <p className="identity-role">
-            {profile.role || actor.role.replaceAll("_", " ")}
-          </p>
           <dl className="identity-details">
             <div>
-              <Mail size={16} />
+              <UserRound size={16} aria-hidden="true" />
+              <dt>Name</dt>
+              <dd>{profile.fullName || actor.fullName}</dd>
+            </div>
+            <div>
+              <Mail size={16} aria-hidden="true" />
               <dt>Email</dt>
               <dd>{profile.email || actor.email}</dd>
             </div>
             {profile.mobile && (
               <div>
-                <Phone size={16} />
+                <Phone size={16} aria-hidden="true" />
                 <dt>Mobile</dt>
                 <dd>{profile.mobile}</dd>
               </div>
             )}
             {profile.affiliation && (
               <div>
-                <Building2 size={16} />
+                <Building2 size={16} aria-hidden="true" />
                 <dt>Affiliation</dt>
                 <dd>{profile.affiliation}</dd>
               </div>
             )}
           </dl>
-        </div>
-        <div className="panel registration-card">
-          <span className="feature-icon">
-            <Ticket size={24} />
-          </span>
-          <p className="eyebrow">YOUR REGISTRATION</p>
-          <h2>{profile.registrationId || "Conference account"}</h2>
-          <p className="subtitle">
-            {profile.registrationStatus
-              ? `Status: ${profile.registrationStatus}`
-              : "Your account is connected to the conference workspace."}
-          </p>
-          <div className="participant-note">
-            {profile.registrationId
-              ? `Open the ${branding.applicationName} mobile app to display your QR pass and redeemable meal coupons.`
-              : "Your dashboard access is active. Conference registrations are managed separately by your organizer."}
+        </section>
+        <section className="panel">
+          <div className="panel-heading">
+            <div>
+              <h2>Your programme</h2>
+              <p>Conference sessions and personal schedule items</p>
+            </div>
+            <CalendarDays size={18} aria-hidden="true" />
           </div>
-        </div>
-      </div>
-      {error && (
-        <div className="message" role="alert">
-          {error}
-        </div>
-      )}
-      <div className="overview-grid">
+          {!data && !error ? (
+            <p className="loading">Loading your programme…</p>
+          ) : schedule.length ? (
+            <div className="agenda">
+              {days.map((day) => (
+                <div className="agenda-day" key={day}>
+                  <h3>{formatDay(day)}</h3>
+                  <ol className="personal-schedule">
+                    {schedule
+                      .filter((item) => item.day === day)
+                      .sort((a, b) => a.start.localeCompare(b.start))
+                      .map((item, index) => (
+                        <li
+                          className="personal-session"
+                          key={`${item.title}-${index}`}
+                        >
+                          <span className="session-time">
+                            {item.start}
+                            <small>{item.end}</small>
+                          </span>
+                          <div>
+                            <strong>{item.title}</strong>
+                            <small>
+                              {item.venue || "Venue to be announced"}
+                            </small>
+                          </div>
+                        </li>
+                      ))}
+                  </ol>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="empty">
+              <span className="empty-icon" aria-hidden="true">
+                <CalendarDays size={20} />
+              </span>
+              <h3>Your programme will appear here</h3>
+              <p>Published sessions will be shown when available.</p>
+            </div>
+          )}
+        </section>
         {data?.profile && (
           <section className="panel" aria-label="Your workbook registration">
             <div className="panel-heading">
@@ -162,8 +226,42 @@ export default function ParticipantWorkspace({ actor }: { actor: Actor }) {
             </dl>
           </section>
         )}
+        <section className="panel">
+          <div className="panel-heading">
+            <div>
+              <h2>Meal arrangements</h2>
+              <p>Your issued conference meal coupons</p>
+            </div>
+            <Utensils size={18} aria-hidden="true" />
+          </div>
+          {coupons.length ? (
+            <ul className="personal-schedule">
+              {coupons.map((coupon) => (
+                <li className="personal-session" key={coupon.couponId}>
+                  <span className="quick-icon" aria-hidden="true">
+                    <Utensils size={16} />
+                  </span>
+                  <div>
+                    <strong>{coupon.meal}</strong>
+                    <small>
+                      {formatDay(coupon.day)} · {coupon.window}
+                    </small>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="empty">
+              <span className="empty-icon" aria-hidden="true">
+                <Utensils size={20} />
+              </span>
+              <h3>No meal coupons issued yet</h3>
+              <p>Your organizer will arrange eligible meal coupons.</p>
+            </div>
+          )}
+        </section>
         {data?.profile && (
-          <section className="panel" aria-label="Your fee records">
+          <section className="panel full-width" aria-label="Your fee records">
             <div className="panel-heading">
               <div>
                 <h2>Your Fee Records</h2>
@@ -191,79 +289,24 @@ export default function ParticipantWorkspace({ actor }: { actor: Actor }) {
             <OwnFeeRecords />
           </section>
         )}
-        <section className="panel">
-          <div className="panel-heading">
-            <div>
-              <h2>Your programme</h2>
-              <p>Conference sessions and personal schedule items</p>
-            </div>
-            <CalendarDays size={20} />
-          </div>
-          {!data && !error ? (
-            <p className="loading">Loading your programme…</p>
-          ) : schedule.length ? (
-            <div className="personal-schedule">
-              {schedule.map((item, index) => (
-                <div
-                  className="personal-session"
-                  key={`${item.title}-${index}`}
-                >
-                  <span className="session-time">
-                    {item.start}
-                    <small>{item.day}</small>
-                  </span>
-                  <div>
-                    <strong>{item.title}</strong>
-                    <small>
-                      {item.venue || "Venue to be announced"} · Until {item.end}
-                    </small>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="empty">
-              <CalendarDays size={28} />
-              <h3>Your programme will appear here</h3>
-              <p>Published sessions will be shown when available.</p>
-            </div>
-          )}
-        </section>
-        <section className="panel">
-          <div className="panel-heading">
-            <div>
-              <h2>Meal arrangements</h2>
-              <p>Your issued conference meal coupons</p>
-            </div>
-            <Utensils size={20} />
-          </div>
-          {coupons.length ? (
-            <div className="personal-schedule">
-              {coupons.map((coupon) => (
-                <div className="personal-session" key={coupon.couponId}>
-                  <span className="quick-icon">
-                    <Utensils size={18} />
-                  </span>
-                  <div>
-                    <strong>{coupon.meal}</strong>
-                    <small>
-                      {coupon.day} · {coupon.window}
-                    </small>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="empty">
-              <Utensils size={28} />
-              <h3>No meal coupons issued yet</h3>
-              <p>Your organizer will arrange eligible meal coupons.</p>
-            </div>
-          )}
-        </section>
       </div>
-    </>
+    </div>
   );
+}
+
+// "2026-10-23" → "Fri, 23 Oct 2026"; anything else as it was recorded.
+function formatDay(day: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return day;
+  const date = new Date(`${day}T00:00:00Z`);
+  return Number.isNaN(date.getTime())
+    ? day
+    : date.toLocaleDateString("en-IN", {
+        timeZone: "UTC",
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      });
 }
 
 function OwnFeeRecords() {
@@ -288,7 +331,7 @@ function OwnFeeRecords() {
           <table>
             <thead>
               <tr>
-                <th>Amount (INR)</th>
+                <th className="numeric">Amount (INR)</th>
                 <th>Status</th>
                 <th>Payment reference</th>
               </tr>
@@ -296,8 +339,12 @@ function OwnFeeRecords() {
             <tbody>
               {list.rows.map((row) => (
                 <tr key={row.id}>
-                  <td>{Number(row.amount).toLocaleString("en-IN")}</td>
-                  <td>{row.status}</td>
+                  <td className="numeric">
+                    {Number(row.amount).toLocaleString("en-IN")}
+                  </td>
+                  <td>
+                    <StatusBadge value={row.status} />
+                  </td>
                   <td>{row.reference || "Not recorded"}</td>
                 </tr>
               ))}
@@ -305,7 +352,11 @@ function OwnFeeRecords() {
           </table>
         </div>
       ) : (
-        !list.error && <p>No managed fee records have been recorded for you.</p>
+        !list.error && (
+          <p className="inline-note">
+            No managed fee records have been recorded for you.
+          </p>
+        )
       )}
       <LoadMore
         next={list.next}

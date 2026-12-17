@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode, type FormEvent } from "react";
-import { Mail, Plus, Send, Users, Wand2 } from "lucide-react";
+import { Mail, Plus, RefreshCw, Send, Users, Wand2 } from "lucide-react";
 import { request } from "../lib/firebase";
 import { conferenceRoles } from "../../shared/schema";
 import {
@@ -13,6 +13,8 @@ import SmtpSettings from "./SmtpSettings";
 import { useBranding } from "../components/Branding";
 import { renderEmail, signInCodeEmail } from "../../shared/email-design";
 import { LoadMore, usePagedList } from "../lib/paging";
+import StatusBadge from "../ui/StatusBadge";
+import { formatDateTime } from "../ui/format";
 type Template = {
   id: string;
   name: string;
@@ -185,17 +187,19 @@ export default function EmailCenter({
         </div>
       )}
       {note && <p className="success">{note}</p>}
-      <div className="overview-grid">
+      <div className="email-grid">
         <section className="panel">
-          <span className="feature-icon">
-            <Mail size={24} />
-          </span>
-          <h2>A message worth sending.</h2>
-          <p className="subtitle">
-            Write your message and we will format it as a branded email.
-            Placeholders such as {"{{name}}"} or {"{{schedule}}"} are filled
-            from each recipient's own registration.
-          </p>
+          <div className="panel-heading">
+            <div>
+              <h2>Templates</h2>
+              <p>
+                Write your message and we will format it as a branded email.
+                Placeholders such as {"{{name}}"} or {"{{schedule}}"} are filled
+                from each recipient's own registration.
+              </p>
+            </div>
+            <Mail size={18} aria-hidden="true" />
+          </div>
           <button
             type="button"
             className="secondary"
@@ -223,7 +227,8 @@ export default function EmailCenter({
               ))}
             </dl>
           </details>
-          <form onSubmit={create}>
+          <form className="email-form" onSubmit={create}>
+            <h3 className="form-title">New template</h3>
             <label>
               Template name
               <input name="name" required maxLength={100} />
@@ -249,13 +254,15 @@ export default function EmailCenter({
           </form>
         </section>
         <section className="panel">
-          <span className="feature-icon">
-            <Send size={24} />
-          </span>
-          <h2>Keep your people in the loop.</h2>
-          <p className="subtitle">
-            Queue messages for up to 50 registered participants at a time.
-          </p>
+          <div className="panel-heading">
+            <div>
+              <h2>Send notifications</h2>
+              <p>
+                Queue messages for up to 50 registered participants at a time.
+              </p>
+            </div>
+            <Send size={18} aria-hidden="true" />
+          </div>
           <form onSubmit={queue}>
             <label>
               Template
@@ -348,7 +355,7 @@ export default function EmailCenter({
           </p>
         </section>
       </div>
-      <details className="email-preview">
+      <details className="email-preview panel">
         <summary>Sign-in code email preview</summary>
         <p className="inline-note">
           Sample code only. The real code is generated for each sign-in.
@@ -365,11 +372,15 @@ export default function EmailCenter({
       {children}
       <section className="panel">
         <div className="panel-heading">
-          <h2>Delivery activity</h2>
+          <div>
+            <h2>Delivery activity</h2>
+            <p>Every queued message and its delivery status</p>
+          </div>
           <button
-            className="text-button"
+            className="secondary small"
             onClick={() => setRevision((r) => r + 1)}
           >
+            <RefreshCw size={14} />
             Refresh
           </button>
         </div>
@@ -386,7 +397,7 @@ export default function EmailCenter({
               <tr>
                 <th>Recipient</th>
                 <th>Status</th>
-                <th>Attempts</th>
+                <th className="numeric">Attempts</th>
                 <th>Created</th>
               </tr>
             </thead>
@@ -395,14 +406,14 @@ export default function EmailCenter({
                 <tr key={j.id}>
                   <td>{j.recipient}</td>
                   <td>
-                    <span
-                      className={`badge ${j.status === "sent" ? "positive" : ""}`}
-                    >
-                      {j.status}
-                    </span>
+                    <StatusBadge value={j.status} />
                   </td>
-                  <td>{j.attempts || 1}</td>
-                  <td>{j.createdAt}</td>
+                  <td className="numeric">{j.attempts || 1}</td>
+                  <td>
+                    <time dateTime={String(j.createdAt || "")}>
+                      {formatDateTime(j.createdAt)}
+                    </time>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -413,7 +424,11 @@ export default function EmailCenter({
           {jobs.length > 0 && !shownJobs.length && (
             <NoMatches what="deliveries" query={query} />
           )}
-          {jobList.error && <p className="message">{jobList.error}</p>}
+          {jobList.error && (
+            <p className="message" role="alert">
+              {jobList.error}
+            </p>
+          )}
           <LoadMore
             next={jobList.next}
             loading={jobList.loading}

@@ -126,7 +126,7 @@ test("Super Admin adds role templates and queues a presenter email to active pre
     .click();
   await page
     .getByRole("navigation", { name: "Main navigation" })
-    .getByRole("button", { name: "Email / SMTP", exact: true })
+    .getByRole("link", { name: "Email / SMTP", exact: true })
     .click();
   await page.getByRole("button", { name: "Add role-based templates" }).click();
   await expect(page.getByText("Added 7 role-based templates.")).toBeVisible();

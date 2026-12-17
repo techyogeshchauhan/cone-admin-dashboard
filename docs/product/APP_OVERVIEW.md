@@ -34,7 +34,7 @@ CONE handles the whole conference workflow: importing registrations from institu
 
 CONE has two separate kinds of role:
 
-- **Dashboard roles** decide what someone can do in the admin dashboard: Super Admin, Conference Admin, Organiser, Registration staff, Programme staff, Meal Desk and Participant. The navigation and home screen adapt to the role.
+- **Dashboard roles** decide what someone can do in the admin dashboard: Super Admin, Conference Admin, Organiser, Registration staff, Programme staff, Meal Desk and Participant. The navigation and home screen adapt to the role. Every page has its own web address (for example `/participants?status=confirmed`), so a page or a filtered list can be bookmarked or shared. Someone who opens an address their role does not allow is taken to their home page instead.
 - **Conference roles** describe how someone takes part in the event: Presenter, Attendee, Speaker, VIP, Organiser and Volunteer. A conference role never grants dashboard access on its own.
 
 ## Security

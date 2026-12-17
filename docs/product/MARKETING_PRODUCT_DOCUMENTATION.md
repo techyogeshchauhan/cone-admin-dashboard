@@ -119,7 +119,7 @@ graph TD
 ```
 
 * **Frontend Framework:** React 19.0.0, Vite 7.0.0, TypeScript 5.9.0.
-* **UI Design System:** Custom vanilla CSS (`src/styles/styles.css`, `src/styles/dashboard-theme.css`, `src/styles/record-details.css`), Lucide React icons (`v0.468.0`). Zero external heavy CSS dependencies (no Tailwind build overhead).
+* **UI Design System:** Plain CSS built on design tokens (`src/styles/tokens.css`, with `base.css`, `layout.css`, `components.css`, `features.css` and `signin.css`), shared React components in `src/ui/`, self-hosted Geist and Geist Mono fonts (`public/fonts/`, SIL Open Font License), and Lucide React icons (`v0.468.0`). No CSS framework.
 * **Backend Framework:** Node.js (>=20.19.0), Express 5.0.0, TypeScript executed via `tsx`.
 * **Security & Hardening:** Helmet 8.0.0 (strict Content Security Policy, frame-ancestors protection), CORS middleware, Express Rate Limit (180 requests/min per IP on `/api`).
 * **Database & Identity:** Google Cloud Firestore (Native Mode), Firebase Authentication (Admin SDK 13.10.0, Web Client SDK 12.19.0).
@@ -361,13 +361,16 @@ The repository contains official vector and optimized raster brand marks ready f
 #### Color Palette Guidelines
 
 ```
-Primary Navy:       #052642   (Deep Brand Background, Sidebar Header)
-Teal Accent:        #0ea5e9   (Action Buttons, Interactive Focus, Highlights)
-Text Dark / Slate:  #0f172a   (Primary Body Typography & High-Contrast Headings)
-Muted Secondary:    #64748b   (Subtitles, Meta Tags, Captions)
-Background Light:   #f8fafc   (Dashboard Workspace Background)
-Surface White:      #ffffff   (Cards, Dialogs, Data Tables)
-Border Gray:        #e2e8f0   (Subtle Dividers & Table Borders)
+Accent Blue:        #2e5bff   (Primary Buttons, Links, Focus Rings, Active Navigation)
+Text Dark:          #101828   (Body Text & Headings)
+Text Secondary:     #475467   (Descriptions & Supporting Text)
+Text Muted:         #667085   (Captions, Meta Text, Table Headers)
+Canvas:             #f7f8fa   (Dashboard Workspace Background)
+Surface White:      #ffffff   (Sidebar, Cards, Dialogs, Data Tables)
+Border Gray:        #e4e7ec   (Dividers & Table Borders)
+Status colours:     #067647 success · #b54708 warning · #d92d20 danger · #175cd3 info
+                    (used only for status badges and messages)
+Typography:         Geist (interface), Geist Mono (IDs, codes and references)
 ```
 
 ---
@@ -380,7 +383,7 @@ The repository stores pre-verified visual assets and automated test captures dem
 |---|---|---|
 | **Participant Directory Data Grid** | [`docs/assets/screenshots/participants-50-rows.png`](../assets/screenshots/participants-50-rows.png) | Demonstrates attendee table, filtering, and role badges. |
 | **User Administration Table** | [`docs/assets/screenshots/users-50-rows.png`](../assets/screenshots/users-50-rows.png) | Demonstrates administrator list and role permissions. |
-| **Participant Discipline Modal** | [`docs/assets/screenshots/participant-discipline-modal.png`](../assets/screenshots/participant-discipline-modal.png) | Demonstrates research discipline selection and metadata view. |
+| **Participant Discipline Modal** | [`docs/assets/screenshots/participant-discipline-modal.png`](../assets/screenshots/participant-discipline-modal.png) | Shows the full discipline text, opened with "View" from the participants table. |
 
 ---
 

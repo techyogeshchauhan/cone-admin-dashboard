@@ -140,7 +140,7 @@ test("rows to fix show missing and invalid values in red", async ({
     .click();
   await page
     .getByRole("navigation", { name: "Main navigation" })
-    .getByRole("button", { name: "Excel imports", exact: true })
+    .getByRole("link", { name: "Excel imports", exact: true })
     .click();
   await expect(
     page.getByRole("heading", { name: "Rows to fix (2)" }),

@@ -196,7 +196,7 @@ test("Super Admin manages custom policies, feature switches, sessions, and queue
     .click();
   await page
     .getByRole("navigation", { name: "Main navigation" })
-    .getByRole("button", { name: "Control Center", exact: true })
+    .getByRole("link", { name: "Control Center", exact: true })
     .click();
   await expect(
     page.getByText("fixture-project", { exact: true }),
@@ -261,8 +261,11 @@ test("Super Admin manages custom policies, feature switches, sessions, and queue
   await expect(userSearch).toHaveValue("");
   await expect(page.getByText("1 loaded")).toBeVisible();
   expect(controlReads).toBe(readsBeforeSearch);
-  page.once("dialog", (dialog) => dialog.accept());
   await page
+    .getByRole("button", { name: "Revoke sessions", exact: true })
+    .click();
+  await page
+    .getByRole("alertdialog", { name: "Revoke sessions?" })
     .getByRole("button", { name: "Revoke sessions", exact: true })
     .click();
   await expect.poll(() => actions.includes("sessions")).toBe(true);
