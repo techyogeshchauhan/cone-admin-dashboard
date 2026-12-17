@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Download, FileSpreadsheet, Upload, CheckCircle2 } from "lucide-react";
 import { conferenceRoles } from "../../shared/schema";
 import { request } from "../lib/firebase";
+import { useConfirm } from "../ui/ConfirmDialog";
+import Stepper from "../ui/Stepper";
 import SearchBox, { matchesSearch, NoMatches } from "../components/SearchBox";
 import WorkbookImport from "./WorkbookImport";
 import { LoadMore, usePagedList } from "../lib/paging";
@@ -59,6 +61,7 @@ function save(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 export default function ImportCenter() {
+  const confirm = useConfirm();
   const [tab, setTab] = useState<"workbook" | "sheet">("workbook"),
     [file, setFile] = useState<File | null>(null),
     [sheets, setSheets] = useState<Sheet[]>([]),
@@ -147,9 +150,12 @@ export default function ImportCenter() {
   }
   async function commit(id: string, kind?: string) {
     if (
-      !window.confirm(
-        "Publish these reviewed participant records? Existing records may change in update mode.",
-      )
+      !(await confirm({
+        title: "Publish these records?",
+        message:
+          "Publish these reviewed participant records? Existing records may change in update mode.",
+        confirmLabel: "Publish records",
+      }))
     )
       return;
     setBusy(true);
@@ -217,7 +223,9 @@ export default function ImportCenter() {
           <div className="panel-heading">
             <div>
               <h2>Bring your registrations together</h2>
-              <p>Upload → map columns → validate → review → publish</p>
+              <p>
+                One sheet, mapped by hand, validated before anything is saved.
+              </p>
             </div>
             <button
               className="secondary"
@@ -236,6 +244,10 @@ export default function ImportCenter() {
               Template
             </button>
           </div>
+          <Stepper
+            steps={["Upload", "Map columns", "Review", "Publish"]}
+            current={preview ? 2 : sheets.length ? 1 : 0}
+          />
           <div className="upload-zone">
             <FileSpreadsheet size={36} />
             <h3>Your next conference starts with a sheet.</h3>

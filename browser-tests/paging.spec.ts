@@ -115,7 +115,7 @@ for (const module of ["participants", "users"]) {
       .click();
     await page
       .getByRole("navigation", { name: "Main navigation" })
-      .getByRole("button", {
+      .getByRole("link", {
         name: module === "users" ? "Users & access" : "Participants",
         exact: true,
       })

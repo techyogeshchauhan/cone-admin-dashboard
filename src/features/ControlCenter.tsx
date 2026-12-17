@@ -13,8 +13,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { request } from "../lib/firebase";
+import { useConfirm } from "../ui/ConfirmDialog";
+import { PageActions } from "../ui/PageHeader";
 import SearchBox, { matchesSearch, NoMatches } from "../components/SearchBox";
-import "./ControlCenter.css";
 import {
   managedResources,
   permissionActions,
@@ -45,6 +46,8 @@ type Job = {
   error?: string;
   createdAt: string;
 };
+const sentence = (value: string) =>
+  value.replaceAll("_", " ").replace(/^\w/, (v) => v.toUpperCase());
 const human = (value: string) =>
   value.replaceAll("_", " ").replace(/\b\w/g, (v) => v.toUpperCase());
 // Tab targets reuse data already loaded by this page; only "media" opens
@@ -83,6 +86,7 @@ export default function ControlCenter({
 }: {
   navigate: (page: string) => void;
 }) {
+  const confirm = useConfirm();
   const [tab, setTab] = useState("system"),
     [revision, setRevision] = useState(0),
     [error, setError] = useState(""),
@@ -151,7 +155,17 @@ export default function ControlCenter({
     }
   }
   async function action(user: User, action: string) {
-    if (!window.confirm(`${human(action)} for ${user.email}?`)) return;
+    if (
+      !(await confirm({
+        title: `${sentence(action)}?`,
+        message: `${sentence(action)} for ${user.email}?`,
+        confirmLabel: sentence(action),
+        tone: /disable|revoke|delete|reset|sign/i.test(action)
+          ? "danger"
+          : "default",
+      }))
+    )
+      return;
     await mutate(`/control/users/${encodeURIComponent(user.uid)}/action`, {
       action,
     });
@@ -226,34 +240,24 @@ export default function ControlCenter({
   ];
   return (
     <>
-      <div className="control-banner">
-        <ShieldCheck size={25} />
-        <div>
-          <strong>Super Admin Control Center</strong>
-          <p>
-            Manage application access, configuration, and operations from one
-            place.
-          </p>
-        </div>
-        <div className="control-refresh">
-          {loadedAt && (
-            <span aria-live="polite">
-              Updated {loadedAt.toLocaleTimeString()}
-            </span>
-          )}
-          <button
-            className="secondary"
-            onClick={() => {
-              setNote("");
-              setRevision((r) => r + 1);
-            }}
-            disabled={busy || loading}
-          >
-            <RefreshCw size={15} className={loading ? "spin" : undefined} />
-            {loading ? "Refreshing..." : "Refresh"}
-          </button>
-        </div>
-      </div>
+      <PageActions>
+        {loadedAt && (
+          <span className="page-meta" aria-live="polite">
+            Updated {loadedAt.toLocaleTimeString()}
+          </span>
+        )}
+        <button
+          className="secondary"
+          onClick={() => {
+            setNote("");
+            setRevision((r) => r + 1);
+          }}
+          disabled={busy || loading}
+        >
+          <RefreshCw size={15} className={loading ? "spin" : undefined} />
+          {loading ? "Refreshing..." : "Refresh"}
+        </button>
+      </PageActions>
       <div
         className="control-tabs"
         role="tablist"

@@ -161,9 +161,7 @@ test("signs in, navigates the dashboard, and submits validated participant field
     await expect(
       page.getByRole("button", { name: "Clear filters" }),
     ).toBeVisible();
-    await mainNav
-      .getByRole("button", { name: "Overview", exact: true })
-      .click();
+    await mainNav.getByRole("link", { name: "Overview", exact: true }).click();
   }
   for (const role of [
     "presenter",
@@ -185,9 +183,7 @@ test("signs in, navigates the dashboard, and submits validated participant field
       .getByRole("button", { name: `View ${role} participants`, exact: true })
       .click();
     await response;
-    await mainNav
-      .getByRole("button", { name: "Overview", exact: true })
-      .click();
+    await mainNav.getByRole("link", { name: "Overview", exact: true }).click();
   }
   const redemptions = page.waitForResponse((r) =>
     r.url().includes("/api/redemptions"),
@@ -196,7 +192,7 @@ test("signs in, navigates the dashboard, and submits validated participant field
     .getByRole("button", { name: "View meals served", exact: true })
     .click();
   await redemptions;
-  await mainNav.getByRole("button", { name: "Overview", exact: true }).click();
+  await mainNav.getByRole("link", { name: "Overview", exact: true }).click();
   await page
     .locator(".activity-list")
     .getByRole("button", { name: "Open", exact: true })
@@ -205,14 +201,14 @@ test("signs in, navigates the dashboard, and submits validated participant field
     page.getByRole("heading", { name: "Participants", exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Clear filters" }).click();
-  await mainNav.getByRole("button", { name: "Overview", exact: true }).click();
+  await mainNav.getByRole("link", { name: "Overview", exact: true }).click();
   await page.screenshot({
     path: "test-results/dashboard-desktop.png",
     fullPage: true,
   });
   await page
     .getByRole("navigation", { name: "Main navigation" })
-    .getByRole("button", { name: "Participants", exact: true })
+    .getByRole("link", { name: "Participants", exact: true })
     .click();
   await page
     .getByRole("button", { name: "Add participant", exact: true })
@@ -233,7 +229,7 @@ test("signs in, navigates the dashboard, and submits validated participant field
     page.getByText("Example Participant", { exact: true }),
   ).toBeVisible();
   await mainNav
-    .getByRole("button", { name: "Application settings", exact: true })
+    .getByRole("link", { name: "Application settings", exact: true })
     .click();
   await expect(
     page.getByRole("heading", { name: "App Branding", exact: true }),
@@ -271,7 +267,7 @@ test("signs in, navigates the dashboard, and submits validated participant field
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "Toggle navigation" }).click();
   await expect(
-    page.getByRole("button", { name: "Application settings", exact: true }),
+    page.getByRole("link", { name: "Application settings", exact: true }),
   ).toBeVisible();
   await page.screenshot({
     path: "test-results/dashboard-mobile.png",

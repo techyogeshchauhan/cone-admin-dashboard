@@ -137,29 +137,30 @@ test("Super Admin deletes records beside Edit, searches logs, and moves back and
   await expect(back).toBeDisabled();
   await expect(forward).toBeDisabled();
 
-  await nav.getByRole("button", { name: "Participants", exact: true }).click();
+  await nav.getByRole("link", { name: "Participants", exact: true }).click();
   await page.waitForTimeout(1500);
   await expect(
     page.getByRole("heading", { name: "Participants", level: 1 }),
   ).toBeVisible();
   const remove = page.getByRole("button", { name: "Delete Asha Rawat" });
-  page.once("dialog", (dialog) => {
-    expect(dialog.message()).toContain("Asha Rawat");
-    void dialog.accept();
-  });
   await remove.click();
+  const confirmation = page.getByRole("alertdialog");
+  await expect(confirmation).toContainText("Asha Rawat");
+  await confirmation
+    .getByRole("button", { name: "Delete", exact: true })
+    .click();
   await expect(page.getByText("Asha Rawat deleted.")).toBeVisible();
   await expect(remove).toHaveCount(0);
   expect(archived).toEqual(["asha@example.org"]);
 
   await nav
-    .getByRole("button", { name: "Staff & VIP hosts", exact: true })
+    .getByRole("link", { name: "Staff & VIP hosts", exact: true })
     .click();
   await expect(
     page.getByRole("button", { name: /^Delete / }).first(),
   ).toBeDisabled();
 
-  await nav.getByRole("button", { name: "Audit log", exact: true }).click();
+  await nav.getByRole("link", { name: "Audit log", exact: true }).click();
   const search = page.getByRole("searchbox", { name: /^Search activity/ });
   await search.fill("settings");
   await expect(page.getByText("1 of 2 match")).toBeVisible();

@@ -55,13 +55,17 @@ export default function ConferenceEditor() {
     }
   }
   return (
-    <section className="panel">
-      <h2>Set the stage.</h2>
-      <p className="subtitle">
-        Publish official details when confirmed. Keep unconfirmed dates and
-        locations empty. Published details appear on the dashboard sign-in
-        screen.
-      </p>
+    <section className="panel conference-editor">
+      <div className="panel-heading">
+        <div>
+          <h2>Conference details</h2>
+          <p>
+            Publish official details when confirmed. Keep unconfirmed dates and
+            locations empty. Published details appear on the dashboard sign-in
+            screen.
+          </p>
+        </div>
+      </div>
       {error && (
         <p className="message" role="alert">
           {error}
@@ -98,6 +102,7 @@ export default function ConferenceEditor() {
             }
           }}
         >
+          <h3 className="form-title">Event</h3>
           <div className="form-grid">
             {fields.map((f) => (
               <label key={f.key}>
@@ -129,6 +134,7 @@ export default function ConferenceEditor() {
               </select>
             </label>
           </div>
+          <h3 className="form-title">Sign-in presentation</h3>
           <div className="form-grid">
             <label>
               Theme
@@ -156,7 +162,7 @@ export default function ConferenceEditor() {
               />
             </label>
           </div>
-          <h3>Organiser logos</h3>
+          <h3 className="form-title">Organiser logos</h3>
           <p className="inline-note">
             Shown on the sign-in screen, up to four. JPEG, PNG or WebP.
           </p>

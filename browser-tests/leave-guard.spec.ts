@@ -79,7 +79,7 @@ test("going back from the dashboard asks, signs out, and forward needs a new sig
   });
 
   // Back between dashboard pages works as before, without asking.
-  await nav.getByRole("button", { name: "Participants", exact: true }).click();
+  await nav.getByRole("link", { name: "Participants", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Participants", level: 1 }),
   ).toBeVisible();

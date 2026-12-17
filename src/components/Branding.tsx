@@ -162,11 +162,15 @@ export function BrandingEditor() {
     return () => URL.revokeObjectURL(url);
   }, [file]);
   return (
-    <section className="panel narrow branding-editor">
-      <h2>App Branding</h2>
-      <p className="subtitle">
-        Update the name and logo across the mobile app and all dashboards.
-      </p>
+    <section className="panel branding-editor">
+      <div className="panel-heading">
+        <div>
+          <h2>App Branding</h2>
+          <p>
+            Update the name and logo across the mobile app and all dashboards.
+          </p>
+        </div>
+      </div>
       {error && (
         <p role="alert" className="message">
           {error}

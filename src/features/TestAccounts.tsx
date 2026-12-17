@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { AlertCircle, Plus, RefreshCw } from "lucide-react";
 import { request } from "../lib/firebase";
+import { useConfirm } from "../ui/ConfirmDialog";
 
 type TestAccount = {
   id: string;
@@ -24,6 +25,7 @@ const when = (value?: string) =>
 // Registrations that sign in to the mobile app without an emailed code.
 // Stored in the testAccounts collection; see TEST_ACCOUNT_LOGIN.md.
 export default function TestAccounts() {
+  const confirm = useConfirm();
   const [rows, setRows] = useState<TestAccount[]>([]),
     [loginEnabled, setLoginEnabled] = useState(true),
     [loading, setLoading] = useState(true),
@@ -168,11 +170,14 @@ export default function TestAccounts() {
                         className="text-button delete-user-button"
                         disabled={Boolean(busy)}
                         aria-label={`Remove ${row.fullName} from test accounts`}
-                        onClick={() => {
+                        onClick={async () => {
                           if (
-                            window.confirm(
-                              `Remove ${row.fullName}? Their next app login will need an email code.`,
-                            )
+                            await confirm({
+                              title: `Remove ${row.fullName}?`,
+                              message: `Remove ${row.fullName}? Their next app login will need an email code.`,
+                              confirmLabel: "Remove",
+                              tone: "danger",
+                            })
                           )
                             void change(row.email, false);
                         }}

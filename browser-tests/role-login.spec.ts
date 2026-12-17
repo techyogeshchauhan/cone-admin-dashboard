@@ -144,7 +144,7 @@ for (const { role, label } of dashboardTestRoles) {
     ).toBeVisible();
     if (role !== "superadmin")
       await expect(
-        page.getByRole("button", { name: "Application settings", exact: true }),
+        page.getByRole("link", { name: "Application settings", exact: true }),
       ).toHaveCount(0);
     await expect(page).toHaveTitle(
       "Summit Workspace - Conference administration",

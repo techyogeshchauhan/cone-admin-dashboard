@@ -174,11 +174,11 @@ for (const role of ["superadmin", "registration_reader"]) {
     await page.getByRole("button", { name: "Sign in to workspace" }).click();
     await page
       .getByRole("navigation", { name: "Main navigation" })
-      .getByRole("button", { name: "Participants", exact: true })
+      .getByRole("link", { name: "Participants", exact: true })
       .click();
     await page
       .getByRole("navigation", { name: "Main navigation" })
-      .getByRole("button", { name: "Department records", exact: true })
+      .getByRole("link", { name: "Department records", exact: true })
       .click();
     const dialog = page.getByRole("region", {
       name: "Department records workspace",
@@ -196,7 +196,7 @@ for (const role of ["superadmin", "registration_reader"]) {
     await expect(
       page
         .getByRole("navigation", { name: "Main navigation" })
-        .getByRole("button", { name: "Department records", exact: true }),
+        .getByRole("link", { name: "Department records", exact: true }),
     ).toHaveAttribute("aria-current", "page");
     await expect(
       dialog.getByText(/2 departments · 60 author records/),
@@ -304,7 +304,7 @@ for (const role of ["superadmin", "registration_reader"]) {
       .click();
     await page
       .getByRole("navigation", { name: "Main navigation" })
-      .getByRole("button", { name: "Participants", exact: true })
+      .getByRole("link", { name: "Participants", exact: true })
       .click();
     await expect(
       page.getByRole("heading", {

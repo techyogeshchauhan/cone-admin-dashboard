@@ -192,7 +192,7 @@ for (const policy of [
       await expect(
         page.getByRole("heading", { name: "No accessible sections" }),
       ).toBeVisible();
-      await expect(nav.getByRole("button")).toHaveCount(0);
+      await expect(nav.getByRole("link")).toHaveCount(0);
       expect(requests.some((p) => p.startsWith("/api/records/"))).toBe(false);
       return;
     }
@@ -203,7 +203,7 @@ for (const policy of [
       await expect(page.getByText("DD-000123", { exact: true })).toBeVisible();
       await expect(page.getByText("VERIFIED-1", { exact: true })).toBeVisible();
       await expect(
-        nav.getByRole("button", { name: "Participants", exact: true }),
+        nav.getByRole("link", { name: "Participants", exact: true }),
       ).toHaveCount(0);
       await expect(
         page.getByRole("button", { name: "Edit", exact: true }),
@@ -218,7 +218,7 @@ for (const policy of [
         }),
       ).toBeVisible();
       await expect(
-        nav.getByRole("button", { name: "Fee records", exact: true }),
+        nav.getByRole("link", { name: "Fee records", exact: true }),
       ).toHaveCount(0);
       await expect(
         page.getByRole("button", { name: "Add participant" }),
