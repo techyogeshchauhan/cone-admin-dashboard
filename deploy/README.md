@@ -1,6 +1,8 @@
-# Deploying CONE (https://cone.ved.bio)
+# Deploying CONE (https://cone.vedam.dev)
 
 The dashboard and API run on the VPS `187.127.178.185` (SSH alias `neelmani`, user `root`) from a Git clone of this repository.
+
+The site is `https://cone.vedam.dev`. The old address `https://cone.ved.bio` still points at the same server: it keeps serving the API under `/api/`, for app builds that still use it, and redirects everything else to the same path on `cone.vedam.dev`.
 
 | What | Where |
 |---|---|
@@ -8,7 +10,7 @@ The dashboard and API run on the VPS `187.127.178.185` (SSH alias `neelmani`, us
 | Secrets, never in Git | `/var/www/cone/.env`, `/var/www/cone/firebase-service-account.json` |
 | Uploaded files (logos, selfies) | `/var/www/cone/storage/` |
 | Services | `cone-api` (127.0.0.1:8099) and `cone-worker`, see `cone-*.service` |
-| nginx site | `/etc/nginx/sites-available/cone`, see `cone.nginx` (HTTPS via certbot) |
+| nginx site | `/etc/nginx/sites-available/cone`, see `cone.nginx` (HTTPS via certbot, one certificate per address) |
 
 ## Updating the site
 
@@ -18,6 +20,8 @@ The dashboard and API run on the VPS `187.127.178.185` (SSH alias `neelmani`, us
    ```bash
    ssh neelmani /var/www/cone/deploy/deploy.sh
    ```
+
+   Where the `neelmani` alias is not set up, use `ssh root@187.127.178.185 /var/www/cone/deploy/deploy.sh` and enter the server password.
 
    It pulls `main`, runs `npm ci` and `npm run build`, restarts both services and checks `/api/health`.
 
@@ -40,11 +44,13 @@ Start from `docs/.env.example` and set:
 PORT=8099
 HOST=127.0.0.1
 TRUST_PROXY=loopback
-ADMIN_BASE_URL=https://cone.ved.bio
-CORS_ALLOWED_ORIGINS=https://cone.ved.bio
+ADMIN_BASE_URL=https://cone.vedam.dev
+CORS_ALLOWED_ORIGINS=https://cone.vedam.dev
 GOOGLE_APPLICATION_CREDENTIALS=/var/www/cone/firebase-service-account.json
 STORAGE_ROOT=/var/www/cone/storage
 ```
+
+`ADMIN_BASE_URL` is the dashboard link in invitation emails.
 
 Public one-click test logins (temporary, testing only) additionally need `ENABLE_DASHBOARD_ROLE_LOGIN=true`, `VITE_ENABLE_DASHBOARD_ROLE_LOGIN=true`, `ALLOW_REMOTE_ROLE_LOGIN=true`, `VITE_ALLOW_REMOTE_ROLE_LOGIN=true` and `storage/admin-test-credentials.json`. To turn them off, set the first two to `false`, delete the other two lines and the credentials file, then run `deploy.sh`. With the flags set, the logins stay hidden until a Super Admin turns on **Control Center > Runtime configuration > Sign-in page**; turning that off hides and disables them again without a redeploy.
 
@@ -62,4 +68,4 @@ ln -s /etc/nginx/sites-available/cone /etc/nginx/sites-enabled/cone
 /var/www/cone/deploy/deploy.sh
 ```
 
-On a fresh server, `cone.nginx` refers to certificates that do not exist yet. Remove its certbot lines, keep a plain `listen 80;` block, then run `certbot --nginx -d cone.ved.bio --redirect`.
+On a fresh server, `cone.nginx` refers to certificates that do not exist yet. Start with only its first server block, with the certbot lines replaced by a plain `listen 80;`, and run `certbot --nginx -d cone.vedam.dev --redirect`. Add the `cone.ved.bio` block only while that old address still points at the server, and get its certificate the same way with `certbot --nginx -d cone.ved.bio`.

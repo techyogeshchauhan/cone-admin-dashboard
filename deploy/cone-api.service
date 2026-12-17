@@ -1,5 +1,5 @@
 [Unit]
-Description=CONE admin dashboard + API (cone.ved.bio)
+Description=CONE admin dashboard + API (cone.vedam.dev)
 After=network-online.target
 Wants=network-online.target
 

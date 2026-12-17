@@ -1,6 +1,8 @@
 # /etc/nginx/sites-available/cone — CONE admin dashboard + API on 127.0.0.1:8099
+# The site is cone.vedam.dev. The old address cone.ved.bio keeps serving the
+# API for app builds that still use it and redirects everything else.
 server {
-    server_name cone.ved.bio;
+    server_name cone.vedam.dev;
 
     client_max_body_size 10m;
 
@@ -16,6 +18,36 @@ server {
 
     listen [::]:443 ssl; # managed by Certbot
     listen 443 ssl; # managed by Certbot
+    ssl_certificate /etc/letsencrypt/live/cone.vedam.dev/fullchain.pem; # managed by Certbot
+    ssl_certificate_key /etc/letsencrypt/live/cone.vedam.dev/privkey.pem; # managed by Certbot
+    include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem; # managed by Certbot
+
+}
+
+server {
+    server_name cone.ved.bio;
+
+    client_max_body_size 10m;
+
+    # Apps built with the old address keep reaching the API.
+    location /api/ {
+        proxy_pass http://127.0.0.1:8099;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 120s;
+    }
+
+    # Pages and files move to the new address, path and query kept.
+    location / {
+        return 301 https://cone.vedam.dev$request_uri;
+    }
+
+    listen [::]:443 ssl; # managed by Certbot
+    listen 443 ssl; # managed by Certbot
     ssl_certificate /etc/letsencrypt/live/cone.ved.bio/fullchain.pem; # managed by Certbot
     ssl_certificate_key /etc/letsencrypt/live/cone.ved.bio/privkey.pem; # managed by Certbot
     include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
@@ -24,6 +56,10 @@ server {
 }
 
 server {
+    if ($host = cone.vedam.dev) {
+        return 301 https://$host$request_uri;
+    } # managed by Certbot
+
     if ($host = cone.ved.bio) {
         return 301 https://$host$request_uri;
     } # managed by Certbot
@@ -31,7 +67,7 @@ server {
 
     listen 80;
     listen [::]:80;
-    server_name cone.ved.bio;
+    server_name cone.vedam.dev cone.ved.bio;
     return 404; # managed by Certbot
 
 
